@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import sys
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -24,14 +25,20 @@ PREFIX = os.environ.get("PATH_PREFIX", "").rstrip("/")
 NAME = DATA["site"]["name"]
 OWNER = DATA["site"]["owner"]
 CHECKED = DATA["site"]["price_checked"]
+# Date this generator's shared page content last changed. Not the build clock.
+CONTENT_UPDATED = "2026-11-28"
+PAGE_LASTMOD = {}
 PRODUCTS = DATA["products"]
 MERCHANTS = DATA["merchants"]
 PAGES = []
 
 BANNED = (
     "anrdoezrs.net", "jdoqocy.com", "tkqlhce.com", "dpbolvw.net", "kqzyfj.com",
-    "emjcd.com", "awin1.com", "linksynergy.com", "amazon.", "ebay.", "walmart.",
+    "emjcd.com", "linksynergy.com", "amazon.", "ebay.", "walmart.",
     "nordstrom", "sephora.",
+)
+AWIN_HREF = re.compile(
+    r"^https://www\.awin1\.com/cread\.php\?awinmid=(\d+)&awinaffid=3128392&clickref=([a-z0-9_-]+)&ued=(https%3A%2F%2F\S+)$"
 )
 
 
@@ -72,12 +79,16 @@ def compare(product):
     return was
 
 
+def checked_on(product):
+    return product.get("price_checked") or CHECKED
+
+
 def outbound(product, pagetype, pageslug, placement):
     sid = links.make_sid(pagetype, pageslug, placement, product=product["slug"])
-    url = links.affiliate_url(product["url"], merchant(product).get("deep_link"), sid)
-    sponsored = bool(merchant(product).get("deep_link"))
-    rel = "nofollow sponsored noopener" if sponsored else "noopener"
-    return url, sid, rel
+    url = links.affiliate_url(
+        product["url"], merchant(product).get("deep_link"), sid, merchant=merchant(product)
+    )
+    return url, sid, "sponsored nofollow noopener"
 
 
 def button(product, pagetype, pageslug, placement, cls="btn"):
@@ -239,7 +250,7 @@ footer a{color:#fdba74}
 """
 
 
-def page(path, title, desc, body, jsonld=None, index=True):
+def page(path, title, desc, body, jsonld=None, index=True, lastmod=None):
     url = absolute(path.replace("/index.html", "").replace("index.html", ""))
     if path.endswith("index.html") and path != "index.html":
         url = absolute(path[: -len("index.html")])
@@ -263,8 +274,8 @@ def page(path, title, desc, body, jsonld=None, index=True):
 <a href="{href('best')}">Best of</a><a href="{href('gifts')}">Gifts</a><a href="{href('black-friday-outerwear-boot-deals')}">Black Friday</a>
 <a href="{href('brands')}">Brands</a></nav></header>
 <main>{body}</main>
-<footer><p><b>Affiliate disclosure:</b> {e(OWNER)} runs {NAME}. Applications to Columbia, Sorel, Canada Goose, Hunter, Dr. Martens, Thursday Boot Company, and Frye on CJ are pending. Until a program is approved, buttons go to the merchant's own product page with no tracking. We may earn a commission later, at no extra cost to you. <a href="{href('disclosure')}">Full disclosure</a>.</p>
-<p>Prices shown were read from the merchant page on {CHECKED}. Where no number was on the page, the button says Check today's price. We do not invent prices, ratings, or test scores.</p>
+<footer><p><b>Affiliate disclosure:</b> {e(OWNER)} runs {NAME}. AUTER and The Jacket Maker buttons are Awin tracking links, and a purchase through them can earn a commission at no extra cost to you. Applications to Columbia, Sorel, Canada Goose, Hunter, Dr. Martens, Thursday Boot Company, and Frye on CJ are pending, so those buttons go to the merchant page with no tracking. <a href="{href('disclosure')}">Full disclosure</a>.</p>
+<p>Each price was read from that product's merchant page. The deal page prints the check date. Where no number was on the page, the button says Check today's price. We do not invent prices, ratings, or test scores.</p>
 <p>© {CHECKED[:4]} {NAME} · <a href="{href('about')}">About</a> · <a href="{href('privacy')}">Privacy</a> · <a href="{href('sitemap.xml')[:-1] if False else PREFIX + '/sitemap.xml'}">Sitemap</a></p>
 </footer></body></html>"""
     # stylesheet and sitemap links should not grow a trailing slash from href()
@@ -273,7 +284,9 @@ def page(path, title, desc, body, jsonld=None, index=True):
     fp.parent.mkdir(parents=True, exist_ok=True)
     fp.write_text(doc)
     if index:
-        PAGES.append(url if path != "index.html" else absolute(""))
+        loc = url if path != "index.html" else absolute("")
+        PAGES.append(loc)
+        PAGE_LASTMOD[loc] = lastmod or CONTENT_UPDATED
 
 
 def crumbs(items):
@@ -293,18 +306,26 @@ def lead(product, pagetype, pageslug):
             off = round((1 - product["price"] / was) * 100)
             save = f'<span class="badge">-{off}% vs listed original</span>'
         price_html = f'<span class="price">{money(product["price"])}</span>{was_html}{save}'
-        when = f'Price read from the merchant page on {CHECKED}'
+        when = f"Checked {checked_on(product)}"
     else:
         price_html = '<span class="price">Check today\'s price</span>'
         when = "No price was on the merchant page we read, so we are not printing one"
     stock = ""
     if product.get("in_stock") is False:
         stock = '<p class="meta">The product page said out of stock on the day we read it.</p>'
+    high = product.get("price_high")
+    span = ""
+    if priced(product) and isinstance(high, (int, float)) and not isinstance(high, bool) and high > product["price"]:
+        span = f"Lowest price on the page. Some sizes list {money(high)}"
+        high_was = product.get("compare_high")
+        if isinstance(high_was, (int, float)) and not isinstance(high_was, bool) and high_was > high:
+            span += f", with {money(high_was)} shown as the original on those sizes"
+        span = f'<p class="meta">{span}.</p>'
     return (
         f'<div class="lead-offer"><p class="meta">{e(when)}</p>'
         f'<p class="lead-name"><b>{e(product["name"])}</b></p>'
         f'<p class="lead-price">{price_html} <span class="meta">at {e(merchant(product)["name"])}</span></p>'
-        f"{stock}{button(product, pagetype, pageslug, 'cta')}</div>"
+        f"{span}{stock}{button(product, pagetype, pageslug, 'cta')}</div>"
     )
 
 
@@ -383,27 +404,32 @@ def faq_html(pairs):
 def deal_faqs(product):
     if priced(product):
         was = compare(product)
-        price_a = f"On {CHECKED}, {merchant(product)['name']} listed {product['name']} at {money(product['price'])}."
+        price_a = f"On {checked_on(product)}, {merchant(product)['name']} listed {product['name']} at {money(product['price'])}."
         if was:
             price_a += f" The same page showed {money(was)} as the original price."
         if product.get("in_stock") is False:
             price_a += " The page also said the item was out of stock."
+        high = product.get("price_high")
+        if isinstance(high, (int, float)) and not isinstance(high, bool) and high > product["price"]:
+            price_a += f" Some sizes on that page list {money(high)}."
     else:
         price_a = (
-            f"The {merchant(product)['name']} page we read on {CHECKED} did not show a price, "
+            f"The {merchant(product)['name']} page we read on {checked_on(product)} did not show a price, "
             "so this page does not print one. Use Check today's price to see the live page."
         )
     spec_bits = "; ".join(f"{label}: {value}" for label, value in product["specs"][:4])
+    row = merchant(product)
+    if row.get("network") == "awin" and row.get("tracked"):
+        tracking = "This Awin program is approved, so the button is an Awin tracking link. The product page address is carried inside that link."
+    elif not row.get("deep_link"):
+        tracking = "A CJ deep link is not turned on yet, so the URL has no tracking parameters."
+    else:
+        tracking = "The merchant program is approved, so the button uses the deep link in the central link file."
     return [
         (f"What does {product['name']} cost?", price_a),
         (
             f"Where does the buy button go?",
-            f"It goes to the {merchant(product)['name']} product page. "
-            + (
-                "A CJ deep link is not turned on yet, so the URL has no tracking parameters."
-                if not merchant(product).get("deep_link")
-                else "The merchant program is approved, so the button uses the deep link in the central link file."
-            ),
+            f"It goes to the {row['name']} product page. " + tracking,
         ),
         (
             f"What does the manufacturer say about {product['name']}?",
@@ -424,7 +450,7 @@ def render_deal(product):
         price_row = (
             "<h2>Price on the merchant page</h2><table><thead><tr><th>Retailer</th><th>Price</th><th>Original on that page</th><th>Read</th></tr></thead><tbody>"
             f"<tr><td>{text_link(product, 'deal', use_slug, 'table')}</td><td><b>{money(product['price'])}</b></td>"
-            f"<td>{was_cell}</td><td class='meta'>{CHECKED}</td></tr></tbody></table>"
+            f"<td>{was_cell}</td><td class='meta'>Checked {e(checked_on(product))}</td></tr></tbody></table>"
             "<p class='note'>Original means a compare-at price printed on the same product page. It is not a price we measured somewhere else.</p>"
         )
     else:
@@ -441,10 +467,10 @@ def render_deal(product):
         guide_html = '<div class="chips">' + "".join(f'<a href="{href(path)}">{e(label)}</a>' for path, label in guides) + "</div>"
     if priced(product):
         title = f"{product['name']}: {money(product['price'])}"
-        desc = f"{product['name']} was {money(product['price'])} at {merchant(product)['name']} on {CHECKED}. {product['summary']}"
+        desc = f"{product['name']} was {money(product['price'])} at {merchant(product)['name']} on {checked_on(product)}. {product['summary']}"
     else:
         title = f"{product['name']}: check today's price"
-        desc = f"{product['name']} at {merchant(product)['name']}. No price was on the page we read on {CHECKED}. {product['summary']}"
+        desc = f"{product['name']} at {merchant(product)['name']}. No price was on the page we read on {checked_on(product)}. {product['summary']}"
     title = title[:70]
     desc = desc[:160]
     body = (
@@ -641,6 +667,9 @@ def build_guides():
     jackets = [slug for slug, product in PRODUCTS.items() if product["category"] == "jacket"]
     him = [slug for slug, product in PRODUCTS.items() if product["gender"] in ("men", "unisex")]
     her = [slug for slug, product in PRODUCTS.items() if product["gender"] in ("women", "unisex")]
+    leather = with_price([
+        slug for slug, product in PRODUCTS.items() if product.get("family") == "leather"
+    ])
     global GUIDE_MEMBERSHIP
     GUIDE_MEMBERSHIP = [
         ("best/winter-coats-under-200", "Best winter coats under $200", jackets_under),
@@ -650,6 +679,7 @@ def build_guides():
         ("best/canada-goose-alternatives", "Canada Goose alternatives", alternatives),
         ("best/waterproof-boots", "Best waterproof boots", waterproof),
         ("best/warmest-parkas", "Warmest parkas", warmest),
+        ("best/leather-jackets", "Leather jackets", leather),
         ("black-friday-jacket-deals", "Black Friday jacket deals", jackets),
         ("gifts/christmas-gifts-for-him", "Christmas gifts for him", him),
         ("gifts/christmas-gifts-for-her", "Christmas gifts for her", her),
@@ -658,7 +688,13 @@ def build_guides():
         ("gifts/winter-boots", "Winter boot gifts", mens_boots + [s for s in womens_boots if s not in mens_boots]),
         ("gifts/rain-boots", "Rain boot gifts", rain_boots),
     ]
-    low = PRODUCTS[jackets_under[0]]["price"] if jackets_under else None
+    winter_note = (
+        "<p class='note'>AUTER coats and The Jacket Maker leather jackets were over $200 on the pages we read, so they are not in this list. "
+        f"<a href='{href('brands/auter')}'>AUTER</a> · "
+        f"<a href='{href('brands/the-jacket-maker')}'>The Jacket Maker</a> · "
+        f"<a href='{href('best/leather-jackets')}'>Leather jackets</a> · "
+        f"<a href='{href('jackets')}'>All jackets</a>.</p>"
+    )
     add_guide(
         "best/winter-coats-under-200",
         "Winter coats under $200",
@@ -666,6 +702,7 @@ def build_guides():
         "Only jackets with a price we read on the merchant page, and only when that price was under $200. Canada Goose parkas are not in this list.",
         jackets_under,
         [("How is this list chosen?", "A jacket is included when its own product page showed a price under $200 on the day we read it. Missing prices are left off, not guessed.")],
+        extra=winter_note,
     )
     add_guide(
         "best/mens-winter-boots",
@@ -715,7 +752,9 @@ def build_guides():
         "The Expedition pages say -22°F and below, TEI 5. Langford and the Crofton EnduraLuxe Puffer say 5°F to -13°F, TEI 4. "
         "Shelburne and the men's Chilliwack say 14°F to -4°F, TEI 3. "
         "The women's Chilliwack price is listed, without a temperature line, because that line was not read on the women's page. "
-        "These are the brand's labels, not an independent lab result.</p></section>"
+        "These are the brand's labels, not an independent lab result.</p>"
+        "<p>AUTER's hooded puffer parka and wool coats are on this site. Those pages did not print a temperature line, so they are not placed in the order above. "
+        f"<a href='{href('brands/auter')}'>AUTER coats</a>.</p></section>"
         + comparison_note()
     )
     add_guide(
@@ -728,12 +767,20 @@ def build_guides():
         extra=warm_extra,
     )
     add_guide(
+        "best/leather-jackets",
+        "Leather jackets",
+        "Leather jackets from AUTER and The Jacket Maker, with the price printed on each product page.",
+        "Leather styles whose product pages we read. This is not a quality ranking. AUTER pages listed one price. The Jacket Maker pages list a higher price on some sizes; the card shows the lowest current price.",
+        leather,
+        [("Where do the specs come from?", "Each deal page repeats the shell, lining, and closure lines from that product page. This site does not add a leather grade of its own.")],
+    )
+    add_guide(
         "black-friday-jacket-deals",
         "Black Friday jacket deals",
-        f"Jackets we track, with the price on each merchant page on {CHECKED}. Not a promise that a Black Friday code is active.",
+        "Jackets we track. Each deal page shows the date its price was read. Not a promise that a Black Friday code is active.",
         "Use this as a checklist of jacket model pages. A crossed-out price appears only when that product page printed an original price next to the current one.",
         jackets,
-        [("Are these Black Friday discounts?", f"Only when the merchant page itself showed a current price and a higher original price on {CHECKED}. We do not add a holiday percent on top.")],
+        [("Are these Black Friday discounts?", "Only when the merchant page itself showed a current price and a higher original price. We do not add a holiday percent on top.")],
     )
     add_guide(
         "gifts/christmas-gifts-for-him",
@@ -763,7 +810,7 @@ def build_guides():
         "gifts/for-her",
         "Gifts for her",
         "Women's and unisex jackets and boots on single-product pages.",
-        "Women's and unisex models. The button on each card uses the plain merchant URL until a CJ link is approved.",
+        "Women's and unisex models. AUTER and The Jacket Maker buttons are Awin links. Other buttons stay on the plain merchant URL until that program is approved.",
         her,
         [("Can I see rain boots only?", "Yes. The rain boot gift page lists Hunter and Xtratuf.")],
     )
@@ -849,7 +896,7 @@ def render_black_friday():
         ),
         (
             "Which recorded deal saves the most?",
-            f"On {CHECKED}, the largest gap versus an original price printed on the same merchant page is {money(savings_amount(top))} "
+            f"On {checked_on(top)}, the largest gap versus an original price printed on the same merchant page is {money(savings_amount(top))} "
             f"for the {top['name']}: {money(top['price'])} versus {money(compare(top))} at {merchant(top)['name']}."
             + (" That page said the item was out of stock." if top.get("in_stock") is False else ""),
         ),
@@ -863,18 +910,18 @@ def render_black_friday():
         ),
         (
             "Where does the buy button go?",
-            "To the brand's own product page. The link stays the plain product URL, with no tracking parameters, until that merchant's program is approved.",
+            "To the brand's own product page. AUTER and The Jacket Maker use an Awin tracking link. Other brands stay on the plain product URL until that program is approved.",
         ),
     ]
     title = "Black Friday 2026 Outerwear and Boot Deals"
     desc = (
         f"Black Friday 2026 is November 27 and Cyber Monday is November 30. "
-        f"Jacket and boot markdowns already on file, sorted by the biggest recorded savings. Prices from {CHECKED}."
+        "Jacket and boot markdowns already on file, sorted by the biggest recorded savings. Each deal page prints the date its price was read."
     )
     intro = (
-        f"Black Friday 2026 is Friday, November 27, and Cyber Monday is Monday, November 30. "
-        f"The deals below use only prices already stored from merchant pages on {CHECKED}. "
-        f"Savings are the gap between the current price and a higher original price on that same page. This is not a forecast."
+        "Black Friday 2026 is Friday, November 27, and Cyber Monday is Monday, November 30. "
+        "The deals below use only prices stored from merchant pages. Each deal page prints the date that price was read. "
+        "Savings are the gap between the current price and a higher original price on that same page. This is not a forecast."
     )
     expect = (
         "<section class='box' id='what-to-expect'><h2 style='margin-top:0'>What to expect on Black Friday</h2>"
@@ -923,10 +970,19 @@ def render_home():
         f"<section class='box' id='black-friday-2026'><h2 style='margin-top:0'><a href='{href(BF_PATH)}'>Black Friday 2026 outerwear and boot deals</a></h2>"
         "<p>Friday, November 27. Recorded jacket and boot markdowns, largest savings first. Cyber Monday is November 30.</p></section>"
     )
+    tracked = (
+        "<section class='box' id='tracked-brands'><h2 style='margin-top:0'>AUTER and The Jacket Maker</h2>"
+        "<p>These two programs are approved on Awin. Buttons on their pages are tracking links, and a purchase can earn this site a commission at no extra cost to you.</p>"
+        f"<div class='chips'><a href='{href('brands/auter')}'>AUTER</a>"
+        f"<a href='{href('brands/the-jacket-maker')}'>The Jacket Maker</a>"
+        f"<a href='{href('best/leather-jackets')}'>Leather jackets</a>"
+        f"<a href='{href('jackets')}'>Jackets and parkas</a></div></section>"
+    )
     body = (
         f"<h1>Jacket and boot deals</h1>"
-        f"<p class='sub'>One page per famous model. The price and the buy button sit above the photo. Prices were read from the merchant on {CHECKED}.</p>"
+        f"<p class='sub'>One page per famous model. The price and the buy button sit above the photo. The check date is printed on each deal page.</p>"
         + bf
+        + tracked
         + lead(lead_product, "home", "index")
         + '<div class="grid">' + "".join(card(p, "home", "index") for p in rest) + "".join(card(p, "home", "index") for p in missing) + "</div>"
         + '<h2>Guides</h2><div class="chips">'
@@ -936,7 +992,7 @@ def render_home():
     page(
         "index.html",
         "OuterwearDealsDaily: jacket and boot deals",
-        f"Deal pages for Columbia, Canada Goose, Sorel, Hunter, Dr. Martens, Thursday, Frye, Xtratuf, and Muck. Prices from merchant pages on {CHECKED}.",
+        "Deal pages for Columbia, Canada Goose, Sorel, Hunter, Dr. Martens, Thursday, Frye, Xtratuf, Muck, AUTER, and The Jacket Maker. AUTER and The Jacket Maker buttons use Awin links.",
         body,
     )
 
@@ -968,16 +1024,29 @@ def render_indexes():
         page(f"brands/{bslug}/index.html", f"{brand} deals", f"{brand} models we track, with merchant links.", body)
 
 
+def merchant_rate_line(row):
+    rate = "rate not entered" if row["commission_pct"] is None else f"{row['commission_pct']}%"
+    if row.get("network") == "awin" and row.get("tracked"):
+        cookie = ""
+        if row.get("cookie_days"):
+            cookie = f", {row['cookie_days']}-day cookie"
+        mid = row.get("awin_advertiser_id") or "missing"
+        return (
+            f"<li><b>{e(row['name'])}</b> — Awin advertiser {e(mid)}, publisher {e(links.AWIN_PUBLISHER_ID)}, "
+            f"{e(rate)}{e(cookie)}. Status: {e(row['status'])}. Buy buttons on this site use an Awin tracking link.</li>"
+        )
+    cj = row.get("cj_advertiser_id") or "none on file"
+    return f"<li><b>{e(row['name'])}</b> — CJ {e(cj)}, {e(rate)}. Status: {e(row['status'])}.</li>"
+
+
 def render_static():
-    rates = []
-    for row in MERCHANTS.values():
-        rate = "rate not entered" if row["commission_pct"] is None else f"{row['commission_pct']}%"
-        cj = row["cj_advertiser_id"] or "none on file"
-        rates.append(f"<li><b>{e(row['name'])}</b> — CJ {e(cj)}, {e(rate)}. Status: {e(row['status'])}.</li>")
+    rates = [merchant_rate_line(row) for row in MERCHANTS.values()]
     disclosure = (
         "<h1>Affiliate disclosure</h1>"
-        f"<p>{e(OWNER)} publishes {NAME}. Some buttons may earn a commission later, at no extra cost to you. "
-        "Until a CJ program is approved, every product button is the merchant's own product URL, with no click-tracking parameters.</p>"
+        f"<p>{e(OWNER)} publishes {NAME}. This site earns a commission via Awin when you buy through an AUTER or The Jacket Maker button. "
+        "The commission is paid by the program, at no extra cost to you. Those buttons are Awin tracking links.</p>"
+        "<p>Columbia, Sorel, Canada Goose, Hunter, Dr. Martens, Thursday Boot Company, and Frye are still pending on CJ. "
+        "Until one of those programs is approved, its buttons stay the merchant's own product URL, with no click-tracking parameters.</p>"
         "<ul>" + "".join(rates) + "</ul>"
         "<p>Xtratuf and Muck are linked because the models are part of this niche. No affiliate program is on file for them. "
         "Patagonia, The North Face, and UGG are mentioned only as comparison names. They have no buy button and no price on this site.</p>"
@@ -987,17 +1056,18 @@ def render_static():
         "<h1>About</h1>"
         f"<p>{NAME} is a static deal site run by {e(OWNER)}. Each famous jacket or boot gets its own page: the price, when we have one, and a button above the photo, then the specs copied from the manufacturer page.</p>"
         "<p>The public site is https://outerweardealsdaily.com. Canonical URLs, the sitemap, and internal links use that origin with no path prefix.</p>"
-        "<p>We are not Columbia, Sorel, Canada Goose, Hunter, Dr. Martens, Thursday Boot Company, Frye, Xtratuf, Muck, Patagonia, The North Face, or UGG.</p>"
+        "<p>We are not Columbia, Sorel, Canada Goose, Hunter, Dr. Martens, Thursday Boot Company, Frye, Xtratuf, Muck, AUTER, The Jacket Maker, Patagonia, The North Face, or UGG.</p>"
     )
     privacy = (
         "<h1>Privacy</h1>"
         "<p>This is a static site. It has no account, no newsletter, and no form that stores your email. "
         "We do not sell personal information.</p>"
         "<p>GitHub Pages, which hosts the site, receives the usual request logs for a web server. "
-        "When you use a product button, you leave this site for the merchant. After a CJ program is approved, that click can set the network's own cookie. "
-        "Today the buttons do not add tracking parameters.</p>"
+        "When you use a product button, you leave this site for the merchant. "
+        "AUTER and The Jacket Maker buttons go through Awin, which can set that network's cookie. "
+        "Other buttons do not add tracking parameters while those CJ programs are still pending.</p>"
     )
-    page("disclosure/index.html", "Affiliate disclosure", f"How {NAME} links to merchants and which CJ programs are pending.", disclosure)
+    page("disclosure/index.html", "Affiliate disclosure", f"How {NAME} earns a commission via Awin on AUTER and The Jacket Maker, and which CJ programs are still pending.", disclosure)
     page("about/index.html", f"About {NAME}", f"{NAME} is run by {OWNER}.", about)
     page("privacy/index.html", "Privacy", f"Privacy notes for {NAME}.", privacy)
     page(
@@ -1035,7 +1105,10 @@ def write_feeds():
     urls.sort()
     body = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for url in urls:
-        body.append(f"<url><loc>{e(url)}</loc></url>")
+        lastmod = PAGE_LASTMOD.get(url) or CONTENT_UPDATED
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lastmod):
+            raise SystemExit(f"sitemap lastmod is not a date: {url} {lastmod}")
+        body.append(f"<url><loc>{e(url)}</loc><lastmod>{lastmod}</lastmod></url>")
     body.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(body) + "\n")
     origin = absolute("")
@@ -1046,6 +1119,7 @@ def write_feeds():
     (OUT / "llms.txt").write_text(
         f"# {NAME}\n\nOwned by {OWNER}. Static deal pages for jackets and boots.\n"
         "Prices are copied from merchant product pages. Missing prices are labeled Check today's price.\n"
+        "AUTER and The Jacket Maker buy buttons are Awin links. Other merchant programs on this site are not approved.\n"
         "Do not treat comparison names (Patagonia, The North Face, UGG) as offers.\n"
         f"Sitemap: {origin.rstrip('/')}/sitemap.xml\n"
     )
@@ -1079,8 +1153,15 @@ def assert_site():
         hrefs.extend(re.findall(r'href="([^"]+)"', text))
         srcs.extend(re.findall(r'src="([^"]+)"', text))
     blob = "\n".join(blob_parts)
+    awin_hrefs = []
     for href_value in hrefs + srcs:
-        low = href_value.lower()
+        raw_href = html.unescape(href_value)
+        low = raw_href.lower()
+        if "awin1.com" in low:
+            if href_value in srcs:
+                raise SystemExit(f"awin url in an image src: {href_value}")
+            awin_hrefs.append(raw_href)
+            continue
         for banned in BANNED:
             if banned in low:
                 raise SystemExit(f"banned host in output: {banned} in {href_value}")
@@ -1088,6 +1169,26 @@ def assert_site():
             raise SystemExit(f"redirect path in output: {href_value}")
         if href_value in srcs and (low.startswith("http:") or low.startswith("https:")):
             raise SystemExit(f"hotlinked image: {href_value}")
+    tracked_awin = {}
+    for product in PRODUCTS.values():
+        row = merchant(product)
+        if row.get("network") == "awin" and row.get("tracked"):
+            tracked_awin[product["url"]] = str(row.get("awin_advertiser_id"))
+    seen_awin_products = set()
+    for href_value in awin_hrefs:
+        match = AWIN_HREF.match(href_value)
+        if not match:
+            raise SystemExit(f"awin href does not match the deeplink format: {href_value}")
+        mid, _clickref, ued = match.groups()
+        product_url = urllib.parse.unquote(ued)
+        if tracked_awin.get(product_url) != mid:
+            raise SystemExit(f"awin href is not a tracked product: {href_value}")
+        seen_awin_products.add(product_url)
+        if links.safe_request_url(href_value) is not None:
+            raise SystemExit("validator was willing to request an awin url")
+    missing_awin = [url for url in tracked_awin if url not in seen_awin_products]
+    if missing_awin:
+        raise SystemExit(f"tracked product missing an awin href: {missing_awin[0]}")
     if "No photo from the merchant page" in blob or "Georgia" in (OUT / "style.css").read_text():
         raise SystemExit("grey photo box or serif body font is still in the site")
     for src_value in srcs:
@@ -1096,6 +1197,12 @@ def assert_site():
                 raise SystemExit(f"missing local image: {src_value}")
     if "aggregateRating" in blob or "reviewCount" in blob:
         raise SystemExit("ratings leaked into schema")
+    for tag in re.findall(r'<a class="btn"[^>]*>', blob):
+        if 'rel="sponsored nofollow noopener"' not in tag:
+            raise SystemExit("buy button missing rel sponsored nofollow noopener")
+    for tag in re.findall(r'<a\b[^>]*href="https://www\.awin1\.com[^"]*"[^>]*>', blob):
+        if 'rel="sponsored nofollow noopener"' not in tag:
+            raise SystemExit("awin link missing rel sponsored nofollow noopener")
     for product in PRODUCTS.values():
         page_file = OUT / (deal_path(product) + "/index.html")
         text = page_file.read_text()
@@ -1173,6 +1280,8 @@ def assert_site():
 
 
 def main():
+    example = links.self_check()
+    print(f"awin example {example}")
     images.localize(DATA)
     if OUT.exists():
         for child in sorted(OUT.rglob("*"), reverse=True):

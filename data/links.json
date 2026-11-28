@@ -92,6 +92,30 @@
       "commission_pct": null,
       "status": "direct link, no affiliate program on file",
       "deep_link": null
+    },
+    "auter": {
+      "name": "AUTER",
+      "homepage": "https://auter.co/",
+      "network": "awin",
+      "awin_advertiser_id": "126173",
+      "tracked": true,
+      "commission_pct": 16,
+      "cookie_days": 30,
+      "cj_advertiser_id": null,
+      "status": "Awin approved",
+      "deep_link": null
+    },
+    "jacket-maker": {
+      "name": "The Jacket Maker",
+      "homepage": "https://www.thejacketmaker.com/",
+      "network": "awin",
+      "awin_advertiser_id": "90071",
+      "tracked": true,
+      "commission_pct": null,
+      "cookie_days": null,
+      "cj_advertiser_id": null,
+      "status": "Awin approved",
+      "deep_link": null
     }
   },
   "comparison_only": [
@@ -127,7 +151,8 @@
   "notes": {
     "prices": "price is null when the merchant page we read did not show a number. A later CJ product feed may set price, compare_at, and price_checked. Do not invent a price in the templates.",
     "explorer": "Sorel Explorer Next Joan (style page 2123841) and Explorer III Joan Cozy (style page 2077981) both resolved to the Sorel homepage on 2026-11-15, so they are not product entries. A live Explorer product URL can be added here later.",
-    "deep_link": "Set merchants.<id>.deep_link to the CJ click base after approval. Leave it null to keep the plain product URL. Do not put a tracking URL in this file until it is approved, and do not request tracking URLs."
+    "deep_link": "Set merchants.<id>.deep_link to the CJ click base after approval. Leave it null to keep the plain product URL. For Awin, set network to awin, awin_advertiser_id, and tracked true. tracked false keeps that brand on the plain product URL. Do not request tracking URLs.",
+    "awin": "Publisher id 3128392. AUTER advertiser 126173 is 16% with a 30-day cookie. The Jacket Maker advertiser 90071 is approved; its commission rate was not entered because it was not provided. Prices for these products were read from the merchant product pages on 2026-11-28."
   },
   "products": {
     "columbia-mens-bugaboo-ii": {
@@ -2120,6 +2145,786 @@
       "price_checked": "2026-11-15",
       "price_source": "merchant product page",
       "slug": "muck-womens-arctic-sport-ii-tall"
+    },
+    "auter-mens-hooded-puffer-parka": {
+      "slug": "auter-mens-hooded-puffer-parka",
+      "brand": "AUTER",
+      "merchant": "auter",
+      "gender": "men",
+      "category": "jacket",
+      "family": "parka",
+      "name": "Men's Hooded Puffer Parka - Noir",
+      "url": "https://auter.co/products/hooded-parka-men",
+      "price": 1350.0,
+      "style": "MN10-BLK",
+      "summary": "AUTER lists the men's Hooded Puffer Parka in Noir at $1,350.00. The page describes an oversized parka in the brand's Italian-made fabric, with a quilt-free finish, a double zip, a sculpted hood, and an adjustable hem. It says the fabric is water and wind resistant.",
+      "specs": [
+        [
+          "SKU prefix on the page",
+          "MN10-BLK"
+        ],
+        [
+          "Listed price",
+          "$1,350.00"
+        ],
+        [
+          "Fabric",
+          "Proprietary Italian-made AUTER technical fabric"
+        ],
+        [
+          "Finish",
+          "Quilt-free"
+        ],
+        [
+          "Weather note on the page",
+          "Water and wind resistant"
+        ],
+        [
+          "Closure",
+          "Double zip"
+        ],
+        [
+          "Hood",
+          "Sculpted hood"
+        ],
+        [
+          "Hem",
+          "Adjustable, straight or cinched"
+        ]
+      ],
+      "image": "media/products/auter-mens-hooded-puffer-parka.jpg",
+      "compare_at": null,
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "auter-mens-cashmere-wool-peacoat": {
+      "slug": "auter-mens-cashmere-wool-peacoat",
+      "brand": "AUTER",
+      "merchant": "auter",
+      "gender": "men",
+      "category": "jacket",
+      "family": "coat",
+      "name": "Men's Cashmere Wool Peacoat - Noir",
+      "url": "https://auter.co/products/cashmere-wool-peacoat-men",
+      "price": 1150.0,
+      "style": "MN14-BLK",
+      "summary": "AUTER lists the men's Cashmere Wool Peacoat in Noir at $1,150.00. The page describes double-faced cashmere wool, a double-breasted closure, a high convertible collar, welt pockets, and an unlined construction.",
+      "specs": [
+        [
+          "SKU prefix on the page",
+          "MN14-BLK"
+        ],
+        [
+          "Listed price",
+          "$1,150.00"
+        ],
+        [
+          "Material",
+          "Double-faced cashmere wool"
+        ],
+        [
+          "Weight note",
+          "Mid-weight"
+        ],
+        [
+          "Closure",
+          "Double-breasted"
+        ],
+        [
+          "Collar",
+          "High convertible collar"
+        ],
+        [
+          "Pockets",
+          "Structured welt pockets"
+        ],
+        [
+          "Lining",
+          "Unlined"
+        ]
+      ],
+      "image": "media/products/auter-mens-cashmere-wool-peacoat.jpg",
+      "compare_at": null,
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "auter-mens-hooded-leather-windbreaker": {
+      "slug": "auter-mens-hooded-leather-windbreaker",
+      "brand": "AUTER",
+      "merchant": "auter",
+      "gender": "men",
+      "category": "jacket",
+      "family": "leather",
+      "name": "Men's Hooded Leather Windbreaker - Noir",
+      "url": "https://auter.co/products/hooded-leather-jacket-mens",
+      "price": 1550.0,
+      "style": "SS018-60-100",
+      "summary": "AUTER lists the Hooded Leather Windbreaker in Noir at $1,550.00. The page describes lightweight leather, a removable hood with leather ties, and an adjustable drawcord waist. It also says the design is unisex and the silhouette is oversized.",
+      "specs": [
+        [
+          "SKU prefix on the page",
+          "SS018-60-100"
+        ],
+        [
+          "Listed price",
+          "$1,550.00"
+        ],
+        [
+          "Material",
+          "Lightweight leather"
+        ],
+        [
+          "Color",
+          "Noir"
+        ],
+        [
+          "Hood",
+          "Removable, with leather ties"
+        ],
+        [
+          "Waist",
+          "Adjustable drawcord"
+        ],
+        [
+          "Fit note on the page",
+          "Unisex design, oversized"
+        ]
+      ],
+      "image": "media/products/auter-mens-hooded-leather-windbreaker.jpg",
+      "compare_at": null,
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "auter-womens-italian-wool-peacoat": {
+      "slug": "auter-womens-italian-wool-peacoat",
+      "brand": "AUTER",
+      "merchant": "auter",
+      "gender": "women",
+      "category": "jacket",
+      "family": "coat",
+      "name": "Women's Italian Wool Peacoat - Noir",
+      "url": "https://auter.co/products/italian-wool-peacoat-women-black",
+      "price": 1650.0,
+      "style": "FW024-03-100",
+      "summary": "AUTER lists the women's Italian Wool Peacoat in Noir at $1,650.00. The page describes 100% double-faced Italian wool, an oversized cocoon shape, a high buttoned collar, a pleated back, and a rounded hem. It says the coat was designed in Italy.",
+      "specs": [
+        [
+          "SKU prefix on the page",
+          "FW024-03-100"
+        ],
+        [
+          "Listed price",
+          "$1,650.00"
+        ],
+        [
+          "Material",
+          "100% double-faced Italian wool"
+        ],
+        [
+          "Silhouette",
+          "Oversized cocoon"
+        ],
+        [
+          "Collar",
+          "High buttoned collar"
+        ],
+        [
+          "Back",
+          "Pleated"
+        ],
+        [
+          "Hem",
+          "Rounded, below the hips"
+        ],
+        [
+          "Origin note on the page",
+          "Designed in Italy"
+        ]
+      ],
+      "image": "media/products/auter-womens-italian-wool-peacoat.jpg",
+      "compare_at": null,
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "auter-womens-fox-coat": {
+      "slug": "auter-womens-fox-coat",
+      "brand": "AUTER",
+      "merchant": "auter",
+      "gender": "women",
+      "category": "jacket",
+      "family": "coat",
+      "name": "Women's Fox Coat - Sand Noir",
+      "url": "https://auter.co/products/the-fox-coat-sand-noir",
+      "price": 1250.0,
+      "style": "FW030-51-009",
+      "summary": "AUTER lists The Fox Coat in Sand Noir at $1,250.00. The page describes a full-length coat in high-pile faux fur, with an oversized shawl collar, satin lining, and fabric-wrapped hook-and-eye closures. It says each coat is cut individually and stripe placement varies.",
+      "specs": [
+        [
+          "SKU prefix on the page",
+          "FW030-51-009"
+        ],
+        [
+          "Listed price",
+          "$1,250.00"
+        ],
+        [
+          "Material",
+          "High-pile faux fur"
+        ],
+        [
+          "Length",
+          "Full-length"
+        ],
+        [
+          "Collar",
+          "Oversized shawl collar"
+        ],
+        [
+          "Lining",
+          "Soft satin"
+        ],
+        [
+          "Closure",
+          "Fabric-wrapped hook-and-eye"
+        ],
+        [
+          "Cut note on the page",
+          "Individually cut; stripe placement varies"
+        ]
+      ],
+      "image": "media/products/auter-womens-fox-coat.jpg",
+      "compare_at": null,
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "auter-womens-drawstring-leather-jacket": {
+      "slug": "auter-womens-drawstring-leather-jacket",
+      "brand": "AUTER",
+      "merchant": "auter",
+      "gender": "women",
+      "category": "jacket",
+      "family": "leather",
+      "name": "Women's Drawstring Leather Jacket - Noir",
+      "url": "https://auter.co/products/leather-drawstring-jacket-women-black",
+      "price": 2950.0,
+      "style": "SS021-60-100",
+      "summary": "AUTER lists the Drawstring Leather Jacket in Noir at $2,950.00. The page describes 100% Italian leather, an external waist drawstring, a hidden placket, and oversized patch pockets. It says the jacket is made in Italy and cut oversized.",
+      "specs": [
+        [
+          "SKU prefix on the page",
+          "SS021-60-100"
+        ],
+        [
+          "Listed price",
+          "$2,950.00"
+        ],
+        [
+          "Material",
+          "100% Italian leather"
+        ],
+        [
+          "Color",
+          "Noir"
+        ],
+        [
+          "Waist",
+          "External drawstring"
+        ],
+        [
+          "Closure",
+          "Hidden placket button"
+        ],
+        [
+          "Pockets",
+          "Oversized front patch pockets"
+        ],
+        [
+          "Origin note on the page",
+          "Made in Italy"
+        ]
+      ],
+      "image": "media/products/auter-womens-drawstring-leather-jacket.jpg",
+      "compare_at": null,
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "jacket-maker-mens-dean-biker": {
+      "slug": "jacket-maker-mens-dean-biker",
+      "brand": "The Jacket Maker",
+      "merchant": "jacket-maker",
+      "gender": "men",
+      "category": "jacket",
+      "family": "leather",
+      "name": "Men's Dean Brown Leather Biker Jacket",
+      "url": "https://www.thejacketmaker.com/products/dean-brown-leather-biker-jacket",
+      "price": 239.2,
+      "compare_at": 299.0,
+      "price_high": 289.2,
+      "compare_high": 349.0,
+      "style": "TJM-0144",
+      "summary": "The Jacket Maker lists the men's Dean Brown Leather Biker Jacket at $239.20, with $299.00 shown as the original price. Some sizes on the same page list $289.20, with $349.00 as the original. The page says the shell is cow hide with a pull-up finish, a quilted viscose lining, a zip closure, and a snap-button band collar.",
+      "specs": [
+        [
+          "SKU",
+          "TJM-0144"
+        ],
+        [
+          "Lowest current price on the page",
+          "$239.20"
+        ],
+        [
+          "Lowest original price on the page",
+          "$299.00"
+        ],
+        [
+          "Highest current price on the page",
+          "$289.20"
+        ],
+        [
+          "Highest original price on the page",
+          "$349.00"
+        ],
+        [
+          "Outer shell",
+          "Real leather"
+        ],
+        [
+          "Leather type",
+          "Cow hide"
+        ],
+        [
+          "Finish",
+          "Pull-up"
+        ],
+        [
+          "Lining",
+          "Quilted viscose"
+        ],
+        [
+          "Closure",
+          "Zipper"
+        ],
+        [
+          "Collar",
+          "Band with snap button"
+        ],
+        [
+          "Cuffs",
+          "Zipper"
+        ],
+        [
+          "Pockets",
+          "Two inside, three outside"
+        ],
+        [
+          "Color",
+          "Brown"
+        ]
+      ],
+      "image": "media/products/jacket-maker-mens-dean-biker.jpg",
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "jacket-maker-mens-air-rolf-bomber": {
+      "slug": "jacket-maker-mens-air-rolf-bomber",
+      "brand": "The Jacket Maker",
+      "merchant": "jacket-maker",
+      "gender": "men",
+      "category": "jacket",
+      "family": "leather",
+      "name": "Men's Air Rolf Brown Leather Bomber Jacket",
+      "url": "https://www.thejacketmaker.com/products/air-rolf-brown-leather-bomber-jacket",
+      "price": 236.0,
+      "compare_at": 295.0,
+      "price_high": 286.0,
+      "compare_high": 345.0,
+      "style": "TJM-1604",
+      "summary": "The Jacket Maker lists the men's Air Rolf Brown Leather Bomber Jacket at $236.00, with $295.00 shown as the original price. Some sizes on the same page list $286.00, with $345.00 as the original. The page says the shell is sheep skin with a semi-aniline finish, a quilted polyester lining, fleece on the collar, and rib-knit collar and cuffs.",
+      "specs": [
+        [
+          "SKU",
+          "TJM-1604"
+        ],
+        [
+          "Lowest current price on the page",
+          "$236.00"
+        ],
+        [
+          "Lowest original price on the page",
+          "$295.00"
+        ],
+        [
+          "Highest current price on the page",
+          "$286.00"
+        ],
+        [
+          "Highest original price on the page",
+          "$345.00"
+        ],
+        [
+          "Outer shell",
+          "Real leather"
+        ],
+        [
+          "Leather type",
+          "Sheep skin"
+        ],
+        [
+          "Finish",
+          "Semi-aniline"
+        ],
+        [
+          "Lining",
+          "Quilted polyester, fleece on the collar"
+        ],
+        [
+          "Closure",
+          "Zipper"
+        ],
+        [
+          "Collar",
+          "Rib knit"
+        ],
+        [
+          "Cuffs",
+          "Rib knit"
+        ],
+        [
+          "Pockets",
+          "Two inside, two outside"
+        ],
+        [
+          "Color",
+          "Dark brown"
+        ]
+      ],
+      "image": "media/products/jacket-maker-mens-air-rolf-bomber.jpg",
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "jacket-maker-mens-connor-coat": {
+      "slug": "jacket-maker-mens-connor-coat",
+      "brand": "The Jacket Maker",
+      "merchant": "jacket-maker",
+      "gender": "men",
+      "category": "jacket",
+      "family": "leather",
+      "name": "Men's Connor Black Leather Coat",
+      "url": "https://www.thejacketmaker.com/products/connor-black-leather-coat",
+      "price": 316.0,
+      "compare_at": 395.0,
+      "price_high": 366.0,
+      "compare_high": 445.0,
+      "style": "TJM-8994",
+      "summary": "The Jacket Maker lists the men's Connor Black Leather Coat at $316.00, with $395.00 shown as the original price. Some sizes on the same page list $366.00, with $445.00 as the original. The page says the shell is sheepskin with a semi-aniline finish, a quilted polyester lining, a leather-lined collar, and a zip closure with a placket.",
+      "specs": [
+        [
+          "SKU",
+          "TJM-8994"
+        ],
+        [
+          "Lowest current price on the page",
+          "$316.00"
+        ],
+        [
+          "Lowest original price on the page",
+          "$395.00"
+        ],
+        [
+          "Highest current price on the page",
+          "$366.00"
+        ],
+        [
+          "Highest original price on the page",
+          "$445.00"
+        ],
+        [
+          "Outer shell",
+          "Real leather"
+        ],
+        [
+          "Leather type",
+          "Sheepskin"
+        ],
+        [
+          "Finish",
+          "Semi-aniline"
+        ],
+        [
+          "Lining",
+          "Quilted polyester"
+        ],
+        [
+          "Collar",
+          "Shirt collar, semi-aniline leather lined"
+        ],
+        [
+          "Cuffs",
+          "Snap button"
+        ],
+        [
+          "Closure",
+          "Zipper with placket"
+        ],
+        [
+          "Pockets",
+          "Two inside, two outside"
+        ],
+        [
+          "Color",
+          "Black"
+        ]
+      ],
+      "image": "media/products/jacket-maker-mens-connor-coat.jpg",
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "jacket-maker-womens-flashback-biker": {
+      "slug": "jacket-maker-womens-flashback-biker",
+      "brand": "The Jacket Maker",
+      "merchant": "jacket-maker",
+      "gender": "women",
+      "category": "jacket",
+      "family": "leather",
+      "name": "Women's Flashback Black Leather Biker Jacket",
+      "url": "https://www.thejacketmaker.com/products/flashback-black-leather-biker-jacket",
+      "price": 232.0,
+      "compare_at": 290.0,
+      "price_high": 282.0,
+      "compare_high": 340.0,
+      "style": "TJM-2561",
+      "summary": "The Jacket Maker lists the women's Flashback Black Leather Biker Jacket at $232.00, with $290.00 shown as the original price. Some sizes on the same page list $282.00, with $340.00 as the original. The page says the shell is sheepskin with a semi-aniline finish, a quilted polyester lining, a notch collar, zipper cuffs, and shoulder epaulettes.",
+      "specs": [
+        [
+          "SKU",
+          "TJM-2561"
+        ],
+        [
+          "Lowest current price on the page",
+          "$232.00"
+        ],
+        [
+          "Lowest original price on the page",
+          "$290.00"
+        ],
+        [
+          "Highest current price on the page",
+          "$282.00"
+        ],
+        [
+          "Highest original price on the page",
+          "$340.00"
+        ],
+        [
+          "Outer shell",
+          "Real leather"
+        ],
+        [
+          "Leather type",
+          "Sheepskin"
+        ],
+        [
+          "Finish",
+          "Semi-aniline"
+        ],
+        [
+          "Lining",
+          "Quilted polyester"
+        ],
+        [
+          "Closure",
+          "Zipper"
+        ],
+        [
+          "Collar",
+          "Notch"
+        ],
+        [
+          "Cuffs",
+          "Zipper"
+        ],
+        [
+          "Detail",
+          "Shoulder epaulettes"
+        ],
+        [
+          "Pockets",
+          "Two outside"
+        ],
+        [
+          "Color",
+          "Black"
+        ]
+      ],
+      "image": "media/products/jacket-maker-womens-flashback-biker.jpg",
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "jacket-maker-womens-bliss-bomber": {
+      "slug": "jacket-maker-womens-bliss-bomber",
+      "brand": "The Jacket Maker",
+      "merchant": "jacket-maker",
+      "gender": "women",
+      "category": "jacket",
+      "family": "leather",
+      "name": "Women's Bliss Black Leather Bomber Jacket",
+      "url": "https://www.thejacketmaker.com/products/bliss-black-leather-bomber-jacket",
+      "price": 239.2,
+      "compare_at": 299.0,
+      "price_high": 289.2,
+      "compare_high": 349.0,
+      "style": "TJM-4371",
+      "summary": "The Jacket Maker lists the women's Bliss Black Leather Bomber Jacket at $239.20, with $299.00 shown as the original price. Some sizes on the same page list $289.20, with $349.00 as the original. The page says the shell is sheepskin with a semi-aniline finish, a quilted polyester lining, a rib-knit varsity collar, and a zip closure with a wind flap.",
+      "specs": [
+        [
+          "SKU",
+          "TJM-4371"
+        ],
+        [
+          "Lowest current price on the page",
+          "$239.20"
+        ],
+        [
+          "Lowest original price on the page",
+          "$299.00"
+        ],
+        [
+          "Highest current price on the page",
+          "$289.20"
+        ],
+        [
+          "Highest original price on the page",
+          "$349.00"
+        ],
+        [
+          "Outer shell",
+          "Real leather"
+        ],
+        [
+          "Leather type",
+          "Sheepskin"
+        ],
+        [
+          "Finish",
+          "Semi-aniline"
+        ],
+        [
+          "Lining",
+          "Quilted polyester"
+        ],
+        [
+          "Closure",
+          "Zipper with wind flap"
+        ],
+        [
+          "Collar",
+          "Varsity, rib knit"
+        ],
+        [
+          "Cuffs",
+          "Rib knit"
+        ],
+        [
+          "Pockets",
+          "Two inside, two outside"
+        ],
+        [
+          "Color",
+          "Black"
+        ]
+      ],
+      "image": "media/products/jacket-maker-womens-bliss-bomber.jpg",
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
+    },
+    "jacket-maker-womens-westa-bomber": {
+      "slug": "jacket-maker-womens-westa-bomber",
+      "brand": "The Jacket Maker",
+      "merchant": "jacket-maker",
+      "gender": "women",
+      "category": "jacket",
+      "family": "leather",
+      "name": "Women's Westa A-2 Green Leather Bomber Jacket",
+      "url": "https://www.thejacketmaker.com/products/westa-a-2-green-leather-bomber-jacket",
+      "price": 232.0,
+      "compare_at": 290.0,
+      "price_high": 282.0,
+      "compare_high": 340.0,
+      "style": "TJM-4370",
+      "summary": "The Jacket Maker lists the women's Westa A-2 Green Leather Bomber Jacket at $232.00, with $290.00 shown as the original price. Some sizes on the same page list $282.00, with $340.00 as the original. The page says the shell is sheepskin with a semi-aniline finish, a quilted polyester lining, a shirt collar, rib-knit cuffs, and a zip closure with a button flap.",
+      "specs": [
+        [
+          "SKU",
+          "TJM-4370"
+        ],
+        [
+          "Lowest current price on the page",
+          "$232.00"
+        ],
+        [
+          "Lowest original price on the page",
+          "$290.00"
+        ],
+        [
+          "Highest current price on the page",
+          "$282.00"
+        ],
+        [
+          "Highest original price on the page",
+          "$340.00"
+        ],
+        [
+          "Outer shell",
+          "Real leather"
+        ],
+        [
+          "Leather type",
+          "Sheepskin"
+        ],
+        [
+          "Finish",
+          "Semi-aniline"
+        ],
+        [
+          "Lining",
+          "Quilted polyester"
+        ],
+        [
+          "Closure",
+          "Zipper with button flap"
+        ],
+        [
+          "Collar",
+          "Shirt"
+        ],
+        [
+          "Cuffs",
+          "Rib knit"
+        ],
+        [
+          "Pockets",
+          "Two inside, four outside"
+        ],
+        [
+          "Color",
+          "Green"
+        ]
+      ],
+      "image": "media/products/jacket-maker-womens-westa-bomber.jpg",
+      "in_stock": null,
+      "price_checked": "2026-11-28",
+      "price_source": "merchant product page"
     }
   }
 }
