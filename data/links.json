@@ -3,8 +3,9 @@
     "name": "OuterwearDealsDaily",
     "owner": "Amin Peracha",
     "description": "Deal pages for famous jackets, parkas, winter boots, and rain boots.",
-    "price_checked": "2026-11-15",
-    "future_domain": "outerweardealsdaily.com"
+    "price_checked": "2026-12-03T19:09:04Z",
+    "future_domain": "outerweardealsdaily.com",
+    "content_updated": "2026-12-03"
   },
   "sid": {
     "pattern": "{pagetype}-{slug}-{placement}",
@@ -149,10 +150,10 @@
     }
   ],
   "notes": {
-    "prices": "price is null when the merchant page we read did not show a number. A later CJ product feed may set price, compare_at, and price_checked. Do not invent a price in the templates.",
+    "prices": "price is null when the merchant page did not show a number or the request was blocked. scripts/refresh_prices.py reads plain product URLs only and sets price_checked. Do not invent a price.",
     "explorer": "Sorel Explorer Next Joan (style page 2123841) and Explorer III Joan Cozy (style page 2077981) both resolved to the Sorel homepage on 2026-11-15, so they are not product entries. A live Explorer product URL can be added here later.",
     "deep_link": "Set merchants.<id>.deep_link to the CJ click base after approval. Leave it null to keep the plain product URL. For Awin, set network to awin, awin_advertiser_id, and tracked true. tracked false keeps that brand on the plain product URL. Do not request tracking URLs.",
-    "awin": "Publisher id 3128392. AUTER advertiser 126173 is 16% with a 30-day cookie. The Jacket Maker advertiser 90071 is approved; its commission rate was not entered because it was not provided. Prices for these products were read from the merchant product pages on 2026-11-28."
+    "awin": "Publisher id 3128392. AUTER advertiser 126173 is 16% with a 30-day cookie. The Jacket Maker advertiser 90071 is approved; its commission rate was not entered because it was not provided."
   },
   "products": {
     "columbia-mens-bugaboo-ii": {
@@ -199,9 +200,10 @@
       "compare_at": null,
       "in_stock": null,
       "price": null,
-      "price_checked": null,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": null,
-      "slug": "columbia-mens-bugaboo-ii"
+      "slug": "columbia-mens-bugaboo-ii",
+      "price_status": "blocked"
     },
     "columbia-womens-bugaboo-iv": {
       "brand": "Columbia",
@@ -212,17 +214,13 @@
       "name": "Women's Bugaboo IV Fleece Interchange Jacket",
       "url": "https://www.columbia.com/p/womens-bugaboo-iv-fleece-interchange-jacket-2170781.html",
       "image": "media/products/columbia-womens-bugaboo-iv.jpg",
-      "price": 230.0,
+      "price": null,
       "style": "2170781",
       "summary": "Columbia's women's Bugaboo IV is a waterproof interchange jacket with a thermal-reflective lining and an MTR fleece liner.",
       "specs": [
         [
           "Style",
           "2170781"
-        ],
-        [
-          "Listed price",
-          "$230.00"
         ],
         [
           "Columbia warmth label",
@@ -251,9 +249,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "columbia-womens-bugaboo-iv"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "columbia-womens-bugaboo-iv",
+      "price_status": "blocked"
     },
     "columbia-mens-whirlibird-v": {
       "brand": "Columbia",
@@ -264,17 +263,13 @@
       "name": "Men's Whirlibird V Interchange Jacket",
       "url": "https://www.columbia.com/p/mens-whirlibird-v-interchange-jacket-2090281.html",
       "image": "media/products/columbia-mens-whirlibird-v.jpg",
-      "price": 250.0,
+      "price": null,
       "style": "2090281",
       "summary": "Columbia calls the men's Whirlibird V a 3-in-1 ski jacket with a waterproof-breathable shell, thermal-reflective lining, and recycled polyester insulation.",
       "specs": [
         [
           "Style",
           "2090281"
-        ],
-        [
-          "Listed price",
-          "$250.00"
         ],
         [
           "Columbia warmth label",
@@ -303,9 +298,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "columbia-mens-whirlibird-v"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "columbia-mens-whirlibird-v",
+      "price_status": "blocked"
     },
     "columbia-womens-whirlibird-v": {
       "brand": "Columbia",
@@ -316,17 +312,13 @@
       "name": "Women's Whirlibird V Interchange Jacket",
       "url": "https://www.columbia.com/p/womens-whirlibird-v-interchange-jacket-2094751.html",
       "image": "media/products/columbia-womens-whirlibird-v.jpg",
-      "price": 250.0,
+      "price": null,
       "style": "2094751",
       "summary": "Columbia's women's Whirlibird V is a 3-in-1 ski jacket with a waterproof shell, thermal-reflective lining, and recycled polyester insulation.",
       "specs": [
         [
           "Style",
           "2094751"
-        ],
-        [
-          "Listed price",
-          "$250.00"
         ],
         [
           "Columbia warmth label",
@@ -355,9 +347,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "columbia-womens-whirlibird-v"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "columbia-womens-whirlibird-v",
+      "price_status": "blocked"
     },
     "columbia-mens-powder-lite-ii": {
       "brand": "Columbia",
@@ -368,22 +361,14 @@
       "name": "Men's Powder Lite II Jacket",
       "url": "https://www.columbia.com/p/mens-powder-lite-ii-jacket-2086961.html",
       "image": "media/products/columbia-mens-powder-lite-ii.jpg",
-      "price": 115.5,
-      "compare_at": 165.0,
+      "price": null,
+      "compare_at": null,
       "style": "2086961",
-      "summary": "Columbia lists the men's Powder Lite II as a water-repellent puffer with thermal-reflective lining and recycled synthetic insulation. The same page showed $115.50 as the current price and $165.00 as the original price.",
+      "summary": "Columbia lists the men's Powder Lite II as a water-repellent puffer with thermal-reflective lining and recycled synthetic insulation.",
       "specs": [
         [
           "Style",
           "2086961"
-        ],
-        [
-          "Current price on the page",
-          "$115.50"
-        ],
-        [
-          "Original price on the page",
-          "$165.00"
         ],
         [
           "Columbia warmth label",
@@ -407,9 +392,10 @@
         ]
       ],
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "columbia-mens-powder-lite-ii"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "columbia-mens-powder-lite-ii",
+      "price_status": "blocked"
     },
     "columbia-womens-powder-lite-ii": {
       "brand": "Columbia",
@@ -420,22 +406,14 @@
       "name": "Women's Powder Lite II Hooded Jacket",
       "url": "https://www.columbia.com/p/womens-powder-lite-ii-hooded-jacket-2089391.html",
       "image": "media/products/columbia-womens-powder-lite-ii.jpg",
-      "price": 115.5,
-      "compare_at": 165.0,
+      "price": null,
+      "compare_at": null,
       "style": "2089391",
-      "summary": "Columbia lists the women's Powder Lite II hooded jacket at $115.50, with $165.00 shown as the original price. The page describes thermal-reflective lining and recycled synthetic insulation.",
+      "summary": "Columbia lists the women's Powder Lite II hooded jacket. The page describes thermal-reflective lining and recycled synthetic insulation.",
       "specs": [
         [
           "Style",
           "2089391"
-        ],
-        [
-          "Current price on the page",
-          "$115.50"
-        ],
-        [
-          "Original price on the page",
-          "$165.00"
         ],
         [
           "Columbia warmth label",
@@ -459,9 +437,10 @@
         ]
       ],
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "columbia-womens-powder-lite-ii"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "columbia-womens-powder-lite-ii",
+      "price_status": "blocked"
     },
     "columbia-mens-watertight-ii": {
       "brand": "Columbia",
@@ -472,22 +451,14 @@
       "name": "Men's Watertight II Rain Jacket",
       "url": "https://www.columbia.com/p/mens-watertight-ii-rain-jacket-1533891.html",
       "image": "media/products/columbia-mens-watertight-ii.jpg",
-      "price": 70.0,
-      "compare_at": 100.0,
+      "price": null,
+      "compare_at": null,
       "style": "1533891",
-      "summary": "Columbia lists the men's Watertight II as a packable rain shell with fully seam-sealed Omni-Tech fabric. The page showed $70.00 current and $100.00 original.",
+      "summary": "Columbia lists the men's Watertight II as a packable rain shell with fully seam-sealed Omni-Tech fabric.",
       "specs": [
         [
           "Style",
           "1533891"
-        ],
-        [
-          "Current price on the page",
-          "$70.00"
-        ],
-        [
-          "Original price on the page",
-          "$100.00"
         ],
         [
           "Columbia warmth label",
@@ -511,9 +482,10 @@
         ]
       ],
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "columbia-mens-watertight-ii"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "columbia-mens-watertight-ii",
+      "price_status": "blocked"
     },
     "columbia-womens-arcadia-ii": {
       "brand": "Columbia",
@@ -524,22 +496,14 @@
       "name": "Women's Arcadia II Rain Jacket",
       "url": "https://www.columbia.com/p/womens-arcadia-ii-rain-jacket-1534111.html",
       "image": "media/products/columbia-womens-arcadia-ii.jpg",
-      "price": 70.0,
-      "compare_at": 100.0,
+      "price": null,
+      "compare_at": null,
       "style": "1534111",
-      "summary": "Columbia lists the women's Arcadia II as a packable rain shell with fully seam-sealed Omni-Tech fabric. The page showed $70.00 current and $100.00 original.",
+      "summary": "Columbia lists the women's Arcadia II as a packable rain shell with fully seam-sealed Omni-Tech fabric.",
       "specs": [
         [
           "Style",
           "1534111"
-        ],
-        [
-          "Current price on the page",
-          "$70.00"
-        ],
-        [
-          "Original price on the page",
-          "$100.00"
         ],
         [
           "Columbia warmth label",
@@ -563,9 +527,10 @@
         ]
       ],
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "columbia-womens-arcadia-ii"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "columbia-womens-arcadia-ii",
+      "price_status": "blocked"
     },
     "columbia-mens-puffect-iv": {
       "brand": "Columbia",
@@ -576,17 +541,13 @@
       "name": "Men's Puffect IV Jacket",
       "url": "https://www.columbia.com/p/mens-puffect-iv-jacket-2174301.html",
       "image": "media/products/columbia-mens-puffect-iv.jpg",
-      "price": 130.0,
+      "price": null,
       "style": "2174301",
-      "summary": "Columbia lists the men's Puffect IV at $130.00. The spec table says synthetic insulation and the materials list says 100% recycled polyester Thermarator.",
+      "summary": "Columbia lists the men's Puffect IV. The spec table says synthetic insulation and the materials list says 100% recycled polyester Thermarator.",
       "specs": [
         [
           "Style",
           "2174301"
-        ],
-        [
-          "Listed price",
-          "$130.00"
         ],
         [
           "Columbia warmth label",
@@ -615,9 +576,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "columbia-mens-puffect-iv"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "columbia-mens-puffect-iv",
+      "price_status": "blocked"
     },
     "columbia-womens-puffect-ii": {
       "brand": "Columbia",
@@ -659,9 +621,10 @@
       "in_stock": null,
       "image": "media/products/columbia-womens-puffect-ii.jpg",
       "price": null,
-      "price_checked": null,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": null,
-      "slug": "columbia-womens-puffect-ii"
+      "slug": "columbia-womens-puffect-ii",
+      "price_status": "blocked"
     },
     "columbia-womens-ice-maiden-ii": {
       "brand": "Columbia",
@@ -672,17 +635,13 @@
       "name": "Women's Ice Maiden II Boot",
       "url": "https://www.columbia.com/p/womens-ice-maiden-ii-boot-1554171.html",
       "image": "media/products/columbia-womens-ice-maiden-ii.jpg",
-      "price": 110.0,
+      "price": null,
       "style": "1554171",
-      "summary": "Columbia lists the women's Ice Maiden II at $110.00 and describes it as a waterproof-breathable lace-up winter boot with 200g insulation.",
+      "summary": "Columbia lists the women's Ice Maiden II and describes it as a waterproof-breathable lace-up winter boot with 200g insulation.",
       "specs": [
         [
           "Style",
           "1554171"
-        ],
-        [
-          "Listed price",
-          "$110.00"
         ],
         [
           "Columbia warmth label",
@@ -711,9 +670,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "columbia-womens-ice-maiden-ii"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "columbia-womens-ice-maiden-ii",
+      "price_status": "blocked"
     },
     "columbia-womens-minx-mid-iii": {
       "brand": "Columbia",
@@ -755,9 +715,10 @@
       "in_stock": null,
       "image": "media/products/columbia-womens-minx-mid-iii.jpg",
       "price": null,
-      "price_checked": null,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": null,
-      "slug": "columbia-womens-minx-mid-iii"
+      "slug": "columbia-womens-minx-mid-iii",
+      "price_status": "blocked"
     },
     "columbia-mens-bugaboot-celsius": {
       "brand": "Columbia",
@@ -795,9 +756,10 @@
       "in_stock": null,
       "image": "media/products/columbia-mens-bugaboot-celsius.jpg",
       "price": null,
-      "price_checked": null,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": null,
-      "slug": "columbia-mens-bugaboot-celsius"
+      "slug": "columbia-mens-bugaboot-celsius",
+      "price_status": "blocked"
     },
     "columbia-mens-newton-ridge-plus-ii": {
       "brand": "Columbia",
@@ -843,9 +805,10 @@
       "compare_at": null,
       "in_stock": null,
       "price": null,
-      "price_checked": null,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": null,
-      "slug": "columbia-mens-newton-ridge-plus-ii"
+      "slug": "columbia-mens-newton-ridge-plus-ii",
+      "price_status": "blocked"
     },
     "columbia-womens-newton-ridge-plus-ii": {
       "brand": "Columbia",
@@ -887,9 +850,10 @@
       "in_stock": null,
       "image": "media/products/columbia-womens-newton-ridge-plus-ii.jpg",
       "price": null,
-      "price_checked": null,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": null,
-      "slug": "columbia-womens-newton-ridge-plus-ii"
+      "slug": "columbia-womens-newton-ridge-plus-ii",
+      "price_status": "blocked"
     },
     "canada-goose-mens-expedition-parka": {
       "brand": "Canada Goose",
@@ -910,7 +874,7 @@
         ],
         [
           "Listed price",
-          "$1,895"
+          "$1,895.00"
         ],
         [
           "Canada Goose temperature line",
@@ -934,10 +898,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "canada-goose-mens-expedition-parka"
+      "slug": "canada-goose-mens-expedition-parka",
+      "price_status": "shown"
     },
     "canada-goose-womens-expedition-parka": {
       "brand": "Canada Goose",
@@ -958,7 +923,7 @@
         ],
         [
           "Listed price",
-          "$1,895"
+          "$1,895.00"
         ],
         [
           "Canada Goose temperature line",
@@ -982,10 +947,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "canada-goose-womens-expedition-parka"
+      "slug": "canada-goose-womens-expedition-parka",
+      "price_status": "shown"
     },
     "canada-goose-langford-parka": {
       "brand": "Canada Goose",
@@ -1006,7 +972,7 @@
         ],
         [
           "Listed price",
-          "$1,595"
+          "$1,595.00"
         ],
         [
           "Canada Goose temperature line",
@@ -1030,10 +996,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "canada-goose-langford-parka"
+      "slug": "canada-goose-langford-parka",
+      "price_status": "shown"
     },
     "canada-goose-shelburne-parka": {
       "brand": "Canada Goose",
@@ -1054,7 +1021,7 @@
         ],
         [
           "Listed price",
-          "$1,525"
+          "$1,525.00"
         ],
         [
           "Canada Goose temperature line",
@@ -1078,10 +1045,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "canada-goose-shelburne-parka"
+      "slug": "canada-goose-shelburne-parka",
+      "price_status": "shown"
     },
     "canada-goose-mens-chilliwack-bomber": {
       "brand": "Canada Goose",
@@ -1102,7 +1070,7 @@
         ],
         [
           "Listed price",
-          "$1,375"
+          "$1,375.00"
         ],
         [
           "Canada Goose temperature line",
@@ -1126,10 +1094,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "canada-goose-mens-chilliwack-bomber"
+      "slug": "canada-goose-mens-chilliwack-bomber",
+      "price_status": "shown"
     },
     "canada-goose-womens-chilliwack-bomber": {
       "brand": "Canada Goose",
@@ -1150,14 +1119,15 @@
         ],
         [
           "Listed price",
-          "$1,375"
+          "$1,375.00"
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "canada-goose-womens-chilliwack-bomber"
+      "slug": "canada-goose-womens-chilliwack-bomber",
+      "price_status": "shown"
     },
     "canada-goose-crofton-puffer": {
       "brand": "Canada Goose",
@@ -1178,7 +1148,7 @@
         ],
         [
           "Listed price",
-          "$1,295"
+          "$1,295.00"
         ],
         [
           "Canada Goose temperature line",
@@ -1202,10 +1172,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "canada-goose-crofton-puffer"
+      "slug": "canada-goose-crofton-puffer",
+      "price_status": "shown"
     },
     "sorel-womens-caribou": {
       "brand": "Sorel",
@@ -1216,17 +1187,13 @@
       "name": "Women's Caribou Boot",
       "url": "https://www.sorel.com/p/caribou-womens-waterproof-boot-1003812.html",
       "image": "media/products/sorel-womens-caribou.jpg",
-      "price": 250.0,
+      "price": null,
       "style": "1003812",
-      "summary": "Sorel lists the women's Caribou at a regular price of $250.00 and describes seam-sealed waterproof construction with a removable 9 mm lining.",
+      "summary": "Sorel lists the women's Caribou and describes seam-sealed waterproof construction with a removable 9 mm lining.",
       "specs": [
         [
           "Style",
           "1003812"
-        ],
-        [
-          "Regular price on the page",
-          "$250.00"
         ],
         [
           "Upper",
@@ -1243,9 +1210,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "sorel-womens-caribou"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "sorel-womens-caribou",
+      "price_status": "blocked"
     },
     "sorel-mens-caribou": {
       "brand": "Sorel",
@@ -1256,17 +1224,13 @@
       "name": "Men's Caribou Boot",
       "url": "https://www.sorel.com/p/caribou-mens-waterproof-boot-1002871.html",
       "image": "media/products/sorel-mens-caribou.jpg",
-      "price": 250.0,
+      "price": null,
       "style": "1002871",
-      "summary": "Sorel lists the men's Caribou at a regular price of $250.00 and describes seam-sealed waterproof construction with a removable 9 mm lining.",
+      "summary": "Sorel lists the men's Caribou and describes seam-sealed waterproof construction with a removable 9 mm lining.",
       "specs": [
         [
           "Style",
           "1002871"
-        ],
-        [
-          "Regular price on the page",
-          "$250.00"
         ],
         [
           "Upper",
@@ -1283,9 +1247,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "sorel-mens-caribou"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "sorel-mens-caribou",
+      "price_status": "blocked"
     },
     "sorel-joan-of-arctic": {
       "brand": "Sorel",
@@ -1296,17 +1261,13 @@
       "name": "Women's Joan of Arctic Boot",
       "url": "https://www.sorel.com/p/joan-of-arctic-womens-waterproof-boot-2115181.html",
       "image": "media/products/sorel-joan-of-arctic.jpg",
-      "price": 240.0,
+      "price": null,
       "style": "2115181",
-      "summary": "Sorel lists the women's Joan of Arctic at a regular price of $240.00 and describes a waterproof suede upper with a faux-fur cuff and a removable 9 mm lining.",
+      "summary": "Sorel lists the women's Joan of Arctic and describes a waterproof suede upper with a faux-fur cuff and a removable 9 mm lining.",
       "specs": [
         [
           "Style",
           "2115181"
-        ],
-        [
-          "Regular price on the page",
-          "$240.00"
         ],
         [
           "Upper",
@@ -1319,9 +1280,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "sorel-joan-of-arctic"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "sorel-joan-of-arctic",
+      "price_status": "blocked"
     },
     "sorel-out-n-about-iv": {
       "brand": "Sorel",
@@ -1332,17 +1294,13 @@
       "name": "Women's Out N About IV Classic Boot",
       "url": "https://www.sorel.com/p/out-n-about-iv-classic-womens-waterproof-boot-2088161.html",
       "image": "media/products/sorel-out-n-about-iv.jpg",
-      "price": 140.0,
+      "price": null,
       "style": "2088161",
-      "summary": "Sorel lists the women's Out N About IV Classic at a regular price of $140.00 and describes a waterproof duck boot with a vulcanized rubber shell.",
+      "summary": "Sorel lists the women's Out N About IV Classic and describes a waterproof duck boot with a vulcanized rubber shell.",
       "specs": [
         [
           "Style",
           "2088161"
-        ],
-        [
-          "Regular price on the page",
-          "$140.00"
         ],
         [
           "Upper",
@@ -1363,9 +1321,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "sorel-out-n-about-iv"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "sorel-out-n-about-iv",
+      "price_status": "blocked"
     },
     "hunter-womens-original-tall": {
       "brand": "Hunter",
@@ -1398,10 +1357,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "hunter-womens-original-tall"
+      "slug": "hunter-womens-original-tall",
+      "price_status": "shown"
     },
     "hunter-mens-original-tall": {
       "brand": "Hunter",
@@ -1434,10 +1394,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "hunter-mens-original-tall"
+      "slug": "hunter-mens-original-tall",
+      "price_status": "shown"
     },
     "hunter-womens-original-short": {
       "brand": "Hunter",
@@ -1470,10 +1431,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "hunter-womens-original-short"
+      "slug": "hunter-womens-original-short",
+      "price_status": "shown"
     },
     "hunter-mens-original-short": {
       "brand": "Hunter",
@@ -1506,10 +1468,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "hunter-mens-original-short"
+      "slug": "hunter-mens-original-short",
+      "price_status": "shown"
     },
     "drmartens-1460": {
       "brand": "Dr. Martens",
@@ -1520,17 +1483,13 @@
       "name": "1460 Smooth Leather Lace Up Boots",
       "url": "https://www.drmartens.com/us/en/1460-smooth-leather-lace-up-boots-black/p/11822006",
       "image": "media/products/drmartens-1460.jpg",
-      "price": 180.0,
+      "price": null,
       "style": "11822006",
-      "summary": "Dr. Martens lists the 1460 Smooth leather lace-up boot in black at $180.00. The page describes the original 8-eye boot, with yellow welt stitching and a PVC sole.",
+      "summary": "Dr. Martens lists the 1460 Smooth leather lace-up boot in black. The page describes the original 8-eye boot, with yellow welt stitching and a PVC sole.",
       "specs": [
         [
           "Style",
           "11822006"
-        ],
-        [
-          "Listed price",
-          "$180.00"
         ],
         [
           "Color",
@@ -1551,9 +1510,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "drmartens-1460"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "drmartens-1460",
+      "price_status": "blocked"
     },
     "drmartens-2976-chelsea": {
       "brand": "Dr. Martens",
@@ -1564,27 +1524,15 @@
       "name": "2976 Smooth Leather Chelsea Boots",
       "url": "https://www.drmartens.com/us/en/2976-smooth-leather-chelsea-boots-black/p/11853001",
       "image": "media/products/drmartens-2976-chelsea.jpg",
-      "price": 99.97,
-      "compare_at": 170.0,
-      "in_stock": false,
+      "price": null,
+      "compare_at": null,
+      "in_stock": null,
       "style": "11853001",
-      "summary": "Dr. Martens listed the 2976 Smooth leather Chelsea boot in black at $99.97, with $170.00 shown as the original price. The same page said out of stock on the day we read it.",
+      "summary": "Dr. Martens listed the 2976 Smooth leather Chelsea boot in black.",
       "specs": [
         [
           "Style",
           "11853001"
-        ],
-        [
-          "Price on the page",
-          "$99.97"
-        ],
-        [
-          "Original price on the page",
-          "$170.00"
-        ],
-        [
-          "Availability on the page",
-          "Out of stock"
         ],
         [
           "Color",
@@ -1595,9 +1543,10 @@
           "Pull-on Chelsea with elasticated gussets"
         ]
       ],
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "drmartens-2976-chelsea"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "drmartens-2976-chelsea",
+      "price_status": "blocked"
     },
     "drmartens-jadon": {
       "brand": "Dr. Martens",
@@ -1608,17 +1557,13 @@
       "name": "Jadon Smooth Leather Platform Boots",
       "url": "https://www.drmartens.com/us/en/jadon-boot-smooth-leather-platforms-black/p/15265001",
       "image": "media/products/drmartens-jadon.jpg",
-      "price": 210.0,
+      "price": null,
       "style": "15265001",
-      "summary": "Dr. Martens lists the Jadon Smooth leather platform boot in black at $210.00. The page describes a platform sole, yellow welt stitching, and an inside zip.",
+      "summary": "Dr. Martens lists the Jadon Smooth leather platform boot in black. The page describes a platform sole, yellow welt stitching, and an inside zip.",
       "specs": [
         [
           "Style",
           "15265001"
-        ],
-        [
-          "Listed price",
-          "$210.00"
         ],
         [
           "Color",
@@ -1639,9 +1584,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "drmartens-jadon"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "drmartens-jadon",
+      "price_status": "blocked"
     },
     "drmartens-1461": {
       "brand": "Dr. Martens",
@@ -1652,17 +1598,13 @@
       "name": "1461 Smooth Leather Oxford Shoes",
       "url": "https://www.drmartens.com/us/en/1461-smooth-leather-oxford-shoes-black/p/11838002",
       "image": "media/products/drmartens-1461.jpg",
-      "price": 160.0,
+      "price": null,
       "style": "11838002",
-      "summary": "Dr. Martens lists the 1461 Smooth leather oxford in black at $160.00. The page describes a 3-eye shoe with yellow welt stitching.",
+      "summary": "Dr. Martens lists the 1461 Smooth leather oxford in black. The page describes a 3-eye shoe with yellow welt stitching.",
       "specs": [
         [
           "Style",
           "11838002"
-        ],
-        [
-          "Listed price",
-          "$160.00"
         ],
         [
           "Color",
@@ -1675,9 +1617,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
-      "price_source": "merchant product page",
-      "slug": "drmartens-1461"
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": null,
+      "slug": "drmartens-1461",
+      "price_status": "blocked"
     },
     "thursday-mens-captain": {
       "brand": "Thursday Boot Company",
@@ -1713,10 +1656,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "thursday-mens-captain"
+      "slug": "thursday-mens-captain",
+      "price_status": "shown"
     },
     "thursday-womens-captain": {
       "brand": "Thursday Boot Company",
@@ -1752,10 +1696,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "thursday-womens-captain"
+      "slug": "thursday-womens-captain",
+      "price_status": "shown"
     },
     "thursday-mens-duke": {
       "brand": "Thursday Boot Company",
@@ -1787,10 +1732,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "thursday-mens-duke"
+      "slug": "thursday-mens-duke",
+      "price_status": "shown"
     },
     "thursday-mens-cadet": {
       "brand": "Thursday Boot Company",
@@ -1826,10 +1772,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "thursday-mens-cadet"
+      "slug": "thursday-mens-cadet",
+      "price_status": "shown"
     },
     "frye-mens-harness-8r": {
       "brand": "Frye",
@@ -1857,10 +1804,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "frye-mens-harness-8r"
+      "slug": "frye-mens-harness-8r",
+      "price_status": "shown"
     },
     "frye-womens-harness-8r": {
       "brand": "Frye",
@@ -1892,10 +1840,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "frye-womens-harness-8r"
+      "slug": "frye-womens-harness-8r",
+      "price_status": "shown"
     },
     "frye-womens-harness-12r": {
       "brand": "Frye",
@@ -1943,10 +1892,11 @@
         ]
       ],
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-15",
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "frye-womens-harness-12r"
+      "slug": "frye-womens-harness-12r",
+      "price_status": "shown"
     },
     "xtratuf-mens-legacy-15": {
       "brand": "Xtratuf",
@@ -1979,9 +1929,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "xtratuf-mens-legacy-15"
+      "slug": "xtratuf-mens-legacy-15",
+      "price_status": "shown"
     },
     "xtratuf-womens-legacy-15": {
       "brand": "Xtratuf",
@@ -2014,9 +1965,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "xtratuf-womens-legacy-15"
+      "slug": "xtratuf-womens-legacy-15",
+      "price_status": "shown"
     },
     "xtratuf-mens-ankle-deck": {
       "brand": "Xtratuf",
@@ -2049,9 +2001,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "xtratuf-mens-ankle-deck"
+      "slug": "xtratuf-mens-ankle-deck",
+      "price_status": "shown"
     },
     "xtratuf-womens-ankle-deck": {
       "brand": "Xtratuf",
@@ -2080,9 +2033,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "xtratuf-womens-ankle-deck"
+      "slug": "xtratuf-womens-ankle-deck",
+      "price_status": "shown"
     },
     "muck-mens-arctic-sport-tall": {
       "brand": "Muck",
@@ -2115,9 +2069,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "muck-mens-arctic-sport-tall"
+      "slug": "muck-mens-arctic-sport-tall",
+      "price_status": "shown"
     },
     "muck-womens-arctic-sport-ii-tall": {
       "brand": "Muck",
@@ -2142,9 +2097,10 @@
       ],
       "compare_at": null,
       "in_stock": null,
-      "price_checked": "2026-11-15",
+      "price_checked": "2026-12-03T19:09:04Z",
       "price_source": "merchant product page",
-      "slug": "muck-womens-arctic-sport-ii-tall"
+      "slug": "muck-womens-arctic-sport-ii-tall",
+      "price_status": "shown"
     },
     "auter-mens-hooded-puffer-parka": {
       "slug": "auter-mens-hooded-puffer-parka",
@@ -2194,9 +2150,10 @@
       ],
       "image": "media/products/auter-mens-hooded-puffer-parka.jpg",
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "auter-mens-cashmere-wool-peacoat": {
       "slug": "auter-mens-cashmere-wool-peacoat",
@@ -2246,9 +2203,10 @@
       ],
       "image": "media/products/auter-mens-cashmere-wool-peacoat.jpg",
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "auter-mens-hooded-leather-windbreaker": {
       "slug": "auter-mens-hooded-leather-windbreaker",
@@ -2294,9 +2252,10 @@
       ],
       "image": "media/products/auter-mens-hooded-leather-windbreaker.jpg",
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "auter-womens-italian-wool-peacoat": {
       "slug": "auter-womens-italian-wool-peacoat",
@@ -2346,9 +2305,10 @@
       ],
       "image": "media/products/auter-womens-italian-wool-peacoat.jpg",
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "auter-womens-fox-coat": {
       "slug": "auter-womens-fox-coat",
@@ -2398,9 +2358,10 @@
       ],
       "image": "media/products/auter-womens-fox-coat.jpg",
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "auter-womens-drawstring-leather-jacket": {
       "slug": "auter-womens-drawstring-leather-jacket",
@@ -2450,9 +2411,10 @@
       ],
       "image": "media/products/auter-womens-drawstring-leather-jacket.jpg",
       "compare_at": null,
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "jacket-maker-mens-dean-biker": {
       "slug": "jacket-maker-mens-dean-biker",
@@ -2528,9 +2490,10 @@
         ]
       ],
       "image": "media/products/jacket-maker-mens-dean-biker.jpg",
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "jacket-maker-mens-air-rolf-bomber": {
       "slug": "jacket-maker-mens-air-rolf-bomber",
@@ -2606,9 +2569,10 @@
         ]
       ],
       "image": "media/products/jacket-maker-mens-air-rolf-bomber.jpg",
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "jacket-maker-mens-connor-coat": {
       "slug": "jacket-maker-mens-connor-coat",
@@ -2684,9 +2648,10 @@
         ]
       ],
       "image": "media/products/jacket-maker-mens-connor-coat.jpg",
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "jacket-maker-womens-flashback-biker": {
       "slug": "jacket-maker-womens-flashback-biker",
@@ -2766,9 +2731,10 @@
         ]
       ],
       "image": "media/products/jacket-maker-womens-flashback-biker.jpg",
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "jacket-maker-womens-bliss-bomber": {
       "slug": "jacket-maker-womens-bliss-bomber",
@@ -2844,9 +2810,10 @@
         ]
       ],
       "image": "media/products/jacket-maker-womens-bliss-bomber.jpg",
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     },
     "jacket-maker-womens-westa-bomber": {
       "slug": "jacket-maker-womens-westa-bomber",
@@ -2922,9 +2889,10 @@
         ]
       ],
       "image": "media/products/jacket-maker-womens-westa-bomber.jpg",
-      "in_stock": null,
-      "price_checked": "2026-11-28",
-      "price_source": "merchant product page"
+      "in_stock": true,
+      "price_checked": "2026-12-03T19:09:04Z",
+      "price_source": "merchant product page",
+      "price_status": "shown"
     }
   }
 }

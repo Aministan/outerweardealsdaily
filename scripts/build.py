@@ -11,7 +11,9 @@ import re
 import shutil
 import sys
 import urllib.parse
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import images
@@ -26,7 +28,18 @@ NAME = DATA["site"]["name"]
 OWNER = DATA["site"]["owner"]
 CHECKED = DATA["site"]["price_checked"]
 # Date this generator's shared page content last changed. Not the build clock.
-CONTENT_UPDATED = "2026-11-28"
+CONTENT_UPDATED = DATA["site"].get("content_updated") or "2026-12-03"
+if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", CONTENT_UPDATED):
+    raise SystemExit(f"content_updated is not a date: {CONTENT_UPDATED}")
+FRESH_HOURS = 72
+EASTERN = ZoneInfo("America/New_York")
+DOLLAR_RE = re.compile(r"\$\s*\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?")
+HOME_TITLE = "Winter coats, jackets and boots deals - December 2026"
+JACKETS_TITLE = "Winter coats and jackets deals - December 2026"
+BOOTS_TITLE = "Winter boots deals - December 2026"
+GIFT_TITLE = "Holiday gifts: coats, jackets and boots - December 2026"
+BF_PATH = "black-friday-outerwear-boot-deals"
+BF_JACKETS = "black-friday-jacket-deals"
 PAGE_LASTMOD = {}
 PRODUCTS = DATA["products"]
 MERCHANTS = DATA["merchants"]
@@ -83,6 +96,119 @@ def checked_on(product):
     return product.get("price_checked") or CHECKED
 
 
+def parse_checked(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def show_price(product):
+    """Render a price only when this row was read within the last 72 hours."""
+    if not priced(product):
+        return False
+    dt = parse_checked(product.get("price_checked"))
+    if dt is None:
+        return False
+    return datetime.now(timezone.utc) - dt <= timedelta(hours=FRESH_HOURS)
+
+
+def checked_phrase(value=None):
+    dt = parse_checked(CHECKED if value is None else value)
+    if dt is None:
+        return str(CHECKED if value is None else value)
+    return dt.astimezone(EASTERN).strftime("%B %-d, %Y")
+
+
+def date_of(value):
+    dt = parse_checked(value)
+    if dt is None:
+        return None
+    return dt.astimezone(EASTERN).date().isoformat()
+
+
+def hub_lastmod(products=None):
+    dates = [CONTENT_UPDATED]
+    for product in products or []:
+        found = date_of(product.get("price_checked"))
+        if found:
+            dates.append(found)
+    return max(dates)
+
+
+def price_cents(value):
+    if isinstance(value, str):
+        value = value.replace("$", "").replace(",", "").strip()
+    try:
+        return int(round(float(value) * 100))
+    except (TypeError, ValueError):
+        return None
+
+
+def allowed_price_cents(product):
+    if not show_price(product):
+        return set()
+    found = {price_cents(product["price"])}
+    was = compare(product)
+    if was:
+        found.add(price_cents(was))
+    high = product.get("price_high")
+    if isinstance(high, (int, float)) and not isinstance(high, bool) and high > product["price"]:
+        found.add(price_cents(high))
+        compare_high = product.get("compare_high")
+        if isinstance(compare_high, (int, float)) and not isinstance(compare_high, bool) and compare_high > high:
+            found.add(price_cents(compare_high))
+    return {item for item in found if item is not None}
+
+
+def dollars_allowed(text, product):
+    amounts = DOLLAR_RE.findall(text or "")
+    if not amounts:
+        return True
+    allowed = allowed_price_cents(product)
+    return bool(allowed) and all(price_cents(amount) in allowed for amount in amounts)
+
+
+def visible_summary(product):
+    text = (product.get("summary") or "").strip()
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text)
+    kept = [part for part in parts if part and dollars_allowed(part, product)]
+    if kept:
+        return " ".join(kept).strip()
+    cleaned = DOLLAR_RE.sub("", text)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    return re.sub(r"\s+([,.;])", r"\1", cleaned).strip()
+
+
+def visible_specs(product):
+    rows = []
+    for label, value in product.get("specs") or []:
+        if isinstance(value, str) and not dollars_allowed(value, product):
+            continue
+        rows.append((label, value))
+    return rows
+
+
+def absent_price_line(product):
+    when = checked_phrase(checked_on(product))
+    status = product.get("price_status")
+    if status == "blocked":
+        return f"The merchant page could not be read on {when}, so this page does not print a price"
+    if status in ("no-price", "ambiguous", "refused"):
+        return f"The merchant page did not show a price on {when}, so this page does not print one"
+    if priced(product) and not show_price(product):
+        return "The stored price is older than 72 hours, so this page does not print it"
+    return "No price was on the merchant page we read, so we are not printing one"
+
+
 def outbound(product, pagetype, pageslug, placement):
     sid = links.make_sid(pagetype, pageslug, placement, product=product["slug"])
     url = links.affiliate_url(
@@ -93,7 +219,7 @@ def outbound(product, pagetype, pageslug, placement):
 
 def button(product, pagetype, pageslug, placement, cls="btn"):
     url, sid, rel = outbound(product, pagetype, pageslug, placement)
-    label = f"Buy at {merchant(product)['name']}" if priced(product) else "Check today's price"
+    label = f"Buy at {merchant(product)['name']}" if show_price(product) else "Check today's price"
     if placement == "cta":
         label += " →"
     return (
@@ -250,7 +376,7 @@ footer a{color:#fdba74}
 """
 
 
-def page(path, title, desc, body, jsonld=None, index=True, lastmod=None):
+def page(path, title, desc, body, jsonld=None, index=True, lastmod=None, canonical=None):
     url = absolute(path.replace("/index.html", "").replace("index.html", ""))
     if path.endswith("index.html") and path != "index.html":
         url = absolute(path[: -len("index.html")])
@@ -261,21 +387,22 @@ def page(path, title, desc, body, jsonld=None, index=True, lastmod=None):
         for block in (jsonld or [])
     )
     robots = "" if index else '<meta name="robots" content="noindex">'
+    canon = canonical or url
     doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="fo-verify" content="385ed1aa-3432-4d4c-9e06-0f27b689e9b7" />
 {robots}<title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{e(url)}"><link rel="stylesheet" href="{e(href('style.css')[:-1] if False else PREFIX + '/style.css')}">
+<link rel="canonical" href="{e(canon)}"><link rel="stylesheet" href="{e(href('style.css')[:-1] if False else PREFIX + '/style.css')}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">{ld}</head><body>
 <header><a class="logo" href="{href('')}">Outerwear<span>Deals</span>Daily</a>
 <nav><a href="{href('')}">Deals</a><a href="{href('jackets')}">Jackets</a><a href="{href('boots')}">Boots</a>
-<a href="{href('best')}">Best of</a><a href="{href('gifts')}">Gifts</a><a href="{href('black-friday-outerwear-boot-deals')}">Black Friday</a>
-<a href="{href('brands')}">Brands</a></nav></header>
+<a href="{href('best')}">Best of</a><a href="{href('gifts')}">Gifts</a><a href="{href('brands')}">Brands</a></nav></header>
 <main>{body}</main>
 <footer><p><b>Affiliate disclosure:</b> {e(OWNER)} runs {NAME}. AUTER and The Jacket Maker buttons are Awin tracking links, and a purchase through them can earn a commission at no extra cost to you. Applications to Columbia, Sorel, Canada Goose, Hunter, Dr. Martens, Thursday Boot Company, and Frye on CJ are pending, so those buttons go to the merchant page with no tracking. <a href="{href('disclosure')}">Full disclosure</a>.</p>
-<p>Each price was read from that product's merchant page. The deal page prints the check date. Where no number was on the page, the button says Check today's price. We do not invent prices, ratings, or test scores.</p>
+<p>Each price was read from that product's merchant page. Where no number was on the page, or the reading is older than 72 hours, the button says Check today's price. We do not invent prices, ratings, or test scores.</p>
+<p id="prices-checked">Prices checked {e(checked_phrase())}.</p>
 <p>© {CHECKED[:4]} {NAME} · <a href="{href('about')}">About</a> · <a href="{href('privacy')}">Privacy</a> · <a href="{href('sitemap.xml')[:-1] if False else PREFIX + '/sitemap.xml'}">Sitemap</a></p>
 </footer></body></html>"""
     # stylesheet and sitemap links should not grow a trailing slash from href()
@@ -298,7 +425,7 @@ def crumbs(items):
 
 
 def lead(product, pagetype, pageslug):
-    if priced(product):
+    if show_price(product):
         was = compare(product)
         was_html = f'<span class="was">{money(was)}</span>' if was else ""
         save = ""
@@ -306,16 +433,16 @@ def lead(product, pagetype, pageslug):
             off = round((1 - product["price"] / was) * 100)
             save = f'<span class="badge">-{off}% vs listed original</span>'
         price_html = f'<span class="price">{money(product["price"])}</span>{was_html}{save}'
-        when = f"Checked {checked_on(product)}"
+        when = f"Checked {checked_phrase(checked_on(product))}"
     else:
         price_html = '<span class="price">Check today\'s price</span>'
-        when = "No price was on the merchant page we read, so we are not printing one"
+        when = absent_price_line(product)
     stock = ""
     if product.get("in_stock") is False:
         stock = '<p class="meta">The product page said out of stock on the day we read it.</p>'
     high = product.get("price_high")
     span = ""
-    if priced(product) and isinstance(high, (int, float)) and not isinstance(high, bool) and high > product["price"]:
+    if show_price(product) and isinstance(high, (int, float)) and not isinstance(high, bool) and high > product["price"]:
         span = f"Lowest price on the page. Some sizes list {money(high)}"
         high_was = product.get("compare_high")
         if isinstance(high_was, (int, float)) and not isinstance(high_was, bool) and high_was > high:
@@ -333,8 +460,8 @@ def card(product, pagetype, pageslug):
     photo = img_tag(product)
     if not photo:
         return ""
-    price = money(product["price"]) if priced(product) else "Check today's price"
-    was = compare(product)
+    price = money(product["price"]) if show_price(product) else "Check today's price"
+    was = compare(product) if show_price(product) else None
     was_html = f'<span class="was">{money(was)}</span>' if was else ""
     return (
         f'<article class="card">{photo}'
@@ -370,14 +497,14 @@ def product_ld(product):
         data["image"] = SITE_URL + src
     if product.get("style"):
         data["sku"] = product["style"]
-    if priced(product):
+    if show_price(product):
         offer = {
             "@type": "Offer",
             "price": f"{product['price']:.2f}",
             "priceCurrency": "USD",
             "url": product["url"],
             "seller": {"@type": "Organization", "name": merchant(product)["name"]},
-            "validFrom": product.get("price_checked") or CHECKED,
+            "validFrom": date_of(product.get("price_checked")) or CONTENT_UPDATED,
         }
         if product.get("in_stock") is False:
             offer["availability"] = "https://schema.org/OutOfStock"
@@ -402,9 +529,9 @@ def faq_html(pairs):
 
 
 def deal_faqs(product):
-    if priced(product):
+    if show_price(product):
         was = compare(product)
-        price_a = f"On {checked_on(product)}, {merchant(product)['name']} listed {product['name']} at {money(product['price'])}."
+        price_a = f"On {checked_phrase(checked_on(product))}, {merchant(product)['name']} listed {product['name']} at {money(product['price'])}."
         if was:
             price_a += f" The same page showed {money(was)} as the original price."
         if product.get("in_stock") is False:
@@ -413,11 +540,8 @@ def deal_faqs(product):
         if isinstance(high, (int, float)) and not isinstance(high, bool) and high > product["price"]:
             price_a += f" Some sizes on that page list {money(high)}."
     else:
-        price_a = (
-            f"The {merchant(product)['name']} page we read on {checked_on(product)} did not show a price, "
-            "so this page does not print one. Use Check today's price to see the live page."
-        )
-    spec_bits = "; ".join(f"{label}: {value}" for label, value in product["specs"][:4])
+        price_a = absent_price_line(product) + ". Use Check today's price to see the live page."
+    spec_bits = "; ".join(f"{label}: {value}" for label, value in visible_specs(product)[:4])
     row = merchant(product)
     if row.get("network") == "awin" and row.get("tracked"):
         tracking = "This Awin program is approved, so the button is an Awin tracking link. The product page address is carried inside that link."
@@ -433,7 +557,7 @@ def deal_faqs(product):
         ),
         (
             f"What does the manufacturer say about {product['name']}?",
-            product["summary"] + (f" Details from that page: {spec_bits}." if spec_bits else ""),
+            visible_summary(product) + (f" Details from that page: {spec_bits}." if spec_bits else ""),
         ),
     ]
 
@@ -442,19 +566,19 @@ def render_deal(product):
     path = deal_path(product) + "/index.html"
     use_slug = product["slug"]
     others = related(product)
-    spec_rows = "".join(f"<tr><td>{e(label)}</td><td>{e(value)}</td></tr>" for label, value in product["specs"])
+    spec_rows = "".join(f"<tr><td>{e(label)}</td><td>{e(value)}</td></tr>" for label, value in visible_specs(product))
     price_row = ""
-    if priced(product):
+    if show_price(product):
         was = compare(product)
         was_cell = money(was) if was else "—"
         price_row = (
             "<h2>Price on the merchant page</h2><table><thead><tr><th>Retailer</th><th>Price</th><th>Original on that page</th><th>Read</th></tr></thead><tbody>"
             f"<tr><td>{text_link(product, 'deal', use_slug, 'table')}</td><td><b>{money(product['price'])}</b></td>"
-            f"<td>{was_cell}</td><td class='meta'>Checked {e(checked_on(product))}</td></tr></tbody></table>"
+            f"<td>{was_cell}</td><td class='meta'>Checked {e(checked_phrase(checked_on(product)))}</td></tr></tbody></table>"
             "<p class='note'>Original means a compare-at price printed on the same product page. It is not a price we measured somewhere else.</p>"
         )
     else:
-        price_row = "<p class='note'>This page has no price because the merchant page did not show one we could record. The button opens that page.</p>"
+        price_row = f"<p class='note'>{e(absent_price_line(product))}. The button opens that page.</p>"
     faqs = deal_faqs(product)
     also = ""
     if others:
@@ -465,12 +589,12 @@ def render_deal(product):
     guide_html = ""
     if guides:
         guide_html = '<div class="chips">' + "".join(f'<a href="{href(path)}">{e(label)}</a>' for path, label in guides) + "</div>"
-    if priced(product):
+    if show_price(product):
         title = f"{product['name']}: {money(product['price'])}"
-        desc = f"{product['name']} was {money(product['price'])} at {merchant(product)['name']} on {checked_on(product)}. {product['summary']}"
+        desc = f"{product['name']} was {money(product['price'])} at {merchant(product)['name']} on {checked_phrase(checked_on(product))}. {visible_summary(product)}"
     else:
         title = f"{product['name']}: check today's price"
-        desc = f"{product['name']} at {merchant(product)['name']}. No price was on the page we read on {checked_on(product)}. {product['summary']}"
+        desc = f"{product['name']} at {merchant(product)['name']}. {absent_price_line(product)}. {visible_summary(product)}"
     title = title[:70]
     desc = desc[:160]
     body = (
@@ -480,12 +604,12 @@ def render_deal(product):
         + f'<div class="hero">{img_tag(product, eager=True)}<div class="specs"><h2 style="margin-top:0">From the manufacturer page</h2>'
         + f"<table>{spec_rows}</table></div></div>"
         + price_row
-        + f"<p>{e(product['summary'])}</p>"
+        + f"<p>{e(visible_summary(product))}</p>"
         + guide_html
         + faq_html(faqs)
         + also
     )
-    page(path, title, desc, body, [product_ld(product), faq_ld(faqs)], index=True)
+    page(path, title, desc, body, [product_ld(product), faq_ld(faqs)], index=True, lastmod=hub_lastmod([product]))
 
 
 GUIDE_INDEX = []
@@ -505,7 +629,7 @@ def add_guide(path, title, desc, intro, slugs, faqs, extra=""):
         + '<div class="grid">' + "".join(card(row, pagetype, pageslug) for row in rows) + "</div>"
         + faq_html(faqs)
     )
-    page(path.strip("/") + "/index.html", title, desc, body, [faq_ld(faqs)] if faqs else None)
+    page(path.strip("/") + "/index.html", title, desc, body, [faq_ld(faqs)] if faqs else None, lastmod=hub_lastmod(rows))
     GUIDE_INDEX.append((path, title))
 
 
@@ -525,15 +649,31 @@ def comparison_note():
     )
 
 
+def shown_money(product):
+    if show_price(product):
+        return money(product["price"])
+    return None
+
+
 def vs_page():
     caribou = PRODUCTS["sorel-womens-caribou"]
     joan = PRODUCTS["sorel-joan-of-arctic"]
     path = "vs/sorel-caribou-vs-joan-of-arctic"
+    caribou_price = shown_money(caribou)
+    joan_price = shown_money(joan)
+    if caribou_price and joan_price:
+        cost_answer = (
+            f"On {checked_phrase(CHECKED)}, Sorel listed the women's Caribou at {caribou_price} "
+            f"and the Joan of Arctic at {joan_price}."
+        )
+        desc = f"Women's Caribou was {caribou_price} and Joan of Arctic was {joan_price} on Sorel's pages on {checked_phrase(CHECKED)}."
+        sub = f"Prices and construction notes from the two Sorel product pages on {checked_phrase(CHECKED)}. No lab test is added here."
+    else:
+        cost_answer = "Sorel's pages did not show a price we can print. Each column links to that boot."
+        desc = "Women's Caribou and Joan of Arctic. Prices are printed only when Sorel's pages showed them."
+        sub = "Construction notes from the two Sorel product pages. No price is printed unless Sorel's page showed one. No lab test is added here."
     faqs = [
-        (
-            "Which costs less, the women's Caribou or the Joan of Arctic?",
-            f"On {CHECKED}, Sorel listed the women's Caribou at {money(caribou['price'])} and the Joan of Arctic at {money(joan['price'])}.",
-        ),
+        ("Which costs less, the women's Caribou or the Joan of Arctic?", cost_answer),
         (
             "Does either page say which boot is warmer?",
             "No. Both pages describe waterproof construction and a removable 9 mm lining. This site does not add a warmth score.",
@@ -542,7 +682,7 @@ def vs_page():
     rows = "".join(
         f"<tr><td>{e(label)}</td><td>{e(a)}</td><td>{e(b)}</td></tr>"
         for label, a, b in [
-            ("Price on the page", money(caribou["price"]), money(joan["price"])),
+            ("Price on the page", caribou_price or "Check today's price", joan_price or "Check today's price"),
             ("Upper", "Waterproof nubuck leather", "Waterproof suede with a faux-fur cuff"),
             ("Lining", "Removable 9 mm", "Removable 9 mm"),
             ("Laces", "Not waterproof, per Sorel", "Not waterproof, per Sorel"),
@@ -556,26 +696,33 @@ def vs_page():
     )
     # lead() already prints a button; keep the table as the comparison and use a normal guide.
     title = "Sorel Caribou vs Joan of Arctic"
-    desc = f"Women's Caribou was {money(caribou['price'])} and Joan of Arctic was {money(joan['price'])} on Sorel's pages on {CHECKED}."
     body = (
         crumbs([(title, path)])
-        + f"<h1>{e(title)}</h1><p class='sub'>Prices and construction notes from the two Sorel product pages on {CHECKED}. No lab test is added here.</p>"
+        + f"<h1>{e(title)}</h1><p class='sub'>{e(sub)}</p>"
         + lead(caribou, "vs", "sorel-caribou-vs-joan-of-arctic")
         + extra
         + '<div class="grid">' + card(caribou, "vs", "sorel-caribou-vs-joan-of-arctic") + card(joan, "vs", "sorel-caribou-vs-joan-of-arctic") + "</div>"
         + faq_html(faqs)
     )
-    page(path + "/index.html", title, desc, body, [faq_ld(faqs)])
+    page(path + "/index.html", title, desc, body, [faq_ld(faqs)], lastmod=hub_lastmod([caribou, joan]))
     GUIDE_INDEX.append((path, title))
 
     boot = PRODUCTS["drmartens-1460"]
     jadon = PRODUCTS["drmartens-jadon"]
     path = "vs/dr-martens-1460-vs-jadon"
+    boot_price = shown_money(boot)
+    jadon_price = shown_money(jadon)
+    if boot_price and jadon_price:
+        diff_answer = (
+            f"On {checked_phrase(CHECKED)}, Dr. Martens listed the 1460 Smooth at {boot_price} "
+            f"and the Jadon platform at {jadon_price}."
+        )
+        desc = f"The 1460 was {boot_price} and the Jadon was {jadon_price} on the Dr. Martens pages on {checked_phrase(CHECKED)}."
+    else:
+        diff_answer = "The Dr. Martens pages did not show a price we can print. Each deal page links to the boot."
+        desc = "The 1460 and the Jadon. Prices are printed only when the Dr. Martens pages showed them."
     faqs = [
-        (
-            "What is the price difference between the 1460 and the Jadon?",
-            f"On {CHECKED}, Dr. Martens listed the 1460 Smooth at {money(boot['price'])} and the Jadon platform at {money(jadon['price'])}.",
-        ),
+        ("What is the price difference between the 1460 and the Jadon?", diff_answer),
         (
             "How does Dr. Martens describe the Jadon versus the 1460?",
             "The 1460 page describes the original 8-eye lace-up with a PVC sole. The Jadon page describes a platform sole and an inside zip. This page does not rank them.",
@@ -584,14 +731,13 @@ def vs_page():
     rows = "".join(
         f"<tr><td>{e(label)}</td><td>{e(a)}</td><td>{e(b)}</td></tr>"
         for label, a, b in [
-            ("Price on the page", money(boot["price"]), money(jadon["price"])),
+            ("Price on the page", boot_price or "Check today's price", jadon_price or "Check today's price"),
             ("Style number", boot["style"], jadon["style"]),
             ("Sole, in the brand's words", "100% PVC", "Platform sole with yellow welt stitching"),
             ("Closure", "Lace-up, 8-eye", "Inside zip"),
         ]
     )
     title = "Dr. Martens 1460 vs Jadon"
-    desc = f"The 1460 was {money(boot['price'])} and the Jadon was {money(jadon['price'])} on the Dr. Martens pages on {CHECKED}."
     body = (
         crumbs([(title, path)])
         + f"<h1>{e(title)}</h1><p class='sub'>Side-by-side notes from the two Dr. Martens product pages. Not a wear test.</p>"
@@ -600,7 +746,7 @@ def vs_page():
         + '<div class="grid">' + card(boot, "vs", "dr-martens-1460-vs-jadon") + card(jadon, "vs", "dr-martens-1460-vs-jadon") + "</div>"
         + faq_html(faqs)
     )
-    page(path + "/index.html", title, desc, body, [faq_ld(faqs)])
+    page(path + "/index.html", title, desc, body, [faq_ld(faqs)], lastmod=hub_lastmod([boot, jadon]))
     GUIDE_INDEX.append((path, title))
 
 
@@ -619,15 +765,15 @@ def all_slugs(**pred):
 def under_200_jackets():
     slugs = []
     for slug, product in PRODUCTS.items():
-        if product["category"] == "jacket" and priced(product) and product["price"] < 200:
+        if product["category"] == "jacket" and show_price(product) and product["price"] < 200:
             slugs.append(slug)
     slugs.sort(key=lambda slug: PRODUCTS[slug]["price"])
     return slugs
 
 
 def with_price(slugs):
-    known = [slug for slug in slugs if priced(PRODUCTS[slug])]
-    unknown = [slug for slug in slugs if not priced(PRODUCTS[slug])]
+    known = [slug for slug in slugs if show_price(PRODUCTS[slug])]
+    unknown = [slug for slug in slugs if not show_price(PRODUCTS[slug])]
     known.sort(key=lambda slug: PRODUCTS[slug]["price"])
     return known + unknown
 
@@ -680,7 +826,6 @@ def build_guides():
         ("best/waterproof-boots", "Best waterproof boots", waterproof),
         ("best/warmest-parkas", "Warmest parkas", warmest),
         ("best/leather-jackets", "Leather jackets", leather),
-        ("black-friday-jacket-deals", "Black Friday jacket deals", jackets),
         ("gifts/christmas-gifts-for-him", "Christmas gifts for him", him),
         ("gifts/christmas-gifts-for-her", "Christmas gifts for her", her),
         ("gifts/for-him", "Gifts for him", him),
@@ -689,7 +834,7 @@ def build_guides():
         ("gifts/rain-boots", "Rain boot gifts", rain_boots),
     ]
     winter_note = (
-        "<p class='note'>AUTER coats and The Jacket Maker leather jackets were over $200 on the pages we read, so they are not in this list. "
+        "<p class='note'>A jacket is on this list only when its own page showed a price under $200. "
         f"<a href='{href('brands/auter')}'>AUTER</a> · "
         f"<a href='{href('brands/the-jacket-maker')}'>The Jacket Maker</a> · "
         f"<a href='{href('best/leather-jackets')}'>Leather jackets</a> · "
@@ -698,7 +843,7 @@ def build_guides():
     add_guide(
         "best/winter-coats-under-200",
         "Winter coats under $200",
-        f"Jackets on this site whose merchant page listed a price under $200 on {CHECKED}.",
+        f"Jackets on this site whose merchant page listed a price under $200 on {checked_phrase(CHECKED)}.",
         "Only jackets with a price we read on the merchant page, and only when that price was under $200. Canada Goose parkas are not in this list.",
         jackets_under,
         [("How is this list chosen?", "A jacket is included when its own product page showed a price under $200 on the day we read it. Missing prices are left off, not guessed.")],
@@ -775,14 +920,6 @@ def build_guides():
         [("Where do the specs come from?", "Each deal page repeats the shell, lining, and closure lines from that product page. This site does not add a leather grade of its own.")],
     )
     add_guide(
-        "black-friday-jacket-deals",
-        "Black Friday jacket deals",
-        "Jackets we track. Each deal page shows the date its price was read. Not a promise that a Black Friday code is active.",
-        "Use this as a checklist of jacket model pages. A crossed-out price appears only when that product page printed an original price next to the current one.",
-        jackets,
-        [("Are these Black Friday discounts?", "Only when the merchant page itself showed a current price and a higher original price. We do not add a holiday percent on top.")],
-    )
-    add_guide(
         "gifts/christmas-gifts-for-him",
         "Christmas gifts for him",
         "Men's and unisex jackets and boots, with a buy button on each model page.",
@@ -796,7 +933,7 @@ def build_guides():
         "Women's and unisex jackets and boots to check before buying.",
         "Women's and unisex models from the brands we link. Prices are printed only when the product page showed one.",
         her,
-        [("Which boots are under $200?", "Filter is not a second price list. On this page, cards with a number were under or over $200 exactly as the merchant printed it. The women's Caribou and Joan of Arctic were over $200 on the day we read them.")],
+        [("Which boots are under $200?", "A card shows a number only when the brand's page showed one on the check date.")],
     )
     add_guide(
         "gifts/for-him",
@@ -822,13 +959,21 @@ def build_guides():
         [slug for slug in (mens_boots + womens_boots) if PRODUCTS[slug]["family"] != "rain-boot"],
         [("Are dress boots included?", "Yes. Dr. Martens, Thursday, and Frye are boots people give as gifts, so they are on this list. Their pages do not claim a winter temperature rating.")],
     )
+    hunter_tall = PRODUCTS["hunter-womens-original-tall"]
+    if show_price(hunter_tall):
+        hunter_tall_line = (
+            f"The women's Original Tall in black was {money(hunter_tall['price'])} on "
+            f"{checked_phrase(hunter_tall.get('price_checked'))}."
+        )
+    else:
+        hunter_tall_line = "The women's Original Tall is the knee-height black boot. Its deal page prints a price only when Hunter's page showed one."
     add_guide(
         "gifts/rain-boots",
         "Rain boot gifts",
         "Hunter Original and Xtratuf Legacy boots with the price from each product page.",
-        "Rain and deck boots. Each price was on the merchant page on the check date.",
+        "Rain and deck boots. A price is shown only when the merchant page showed one on the check date.",
         rain_boots,
-        [("Which Hunter is the tall women's boot?", f"The women's Original Tall in black was {money(PRODUCTS['hunter-womens-original-tall']['price'])} on {CHECKED}.")],
+        [("Which Hunter is the tall women's boot?", hunter_tall_line)],
     )
     # index pages for best and gifts
     best_links = "".join(f'<a href="{href(path)}">{e(title)}</a>' for path, title in GUIDE_INDEX if path.startswith("best/") or path.startswith("vs/"))
@@ -838,137 +983,87 @@ def build_guides():
         "Best jackets and boots",
         "Roundups of winter coats, parkas, rain boots, and waterproof boots, using merchant prices only.",
         f"<h1>Best of</h1><p class='sub'>Roundups built from the deal pages. A list never adds a price that was not on the product page.</p><div class='chips'>{best_links}</div>",
+        lastmod=hub_lastmod(list(PRODUCTS.values())),
     )
     page(
         "gifts/index.html",
-        "Jacket and boot gifts",
-        "Gift pages for him and her, plus winter boots and rain boots.",
-        f"<h1>Gifts</h1><p class='sub'>Each gift page is a set of deal pages, with the price above the photo on the product itself.</p><div class='chips'>{gift_links}</div>",
+        GIFT_TITLE,
+        "Holiday gift lists for coats, jackets, and boots in December 2026.",
+        f"<h1>Holiday gifts</h1><p class='sub'>Lists for him, her, winter boots, and rain boots. A price is printed on the model page only when the brand's page showed one.</p>"
+        f"<p class='meta'>Prices checked {e(checked_phrase())}.</p><div class='chips'>{gift_links}</div>",
+        lastmod=hub_lastmod(list(PRODUCTS.values())),
     )
 
 
 BF_PATH = "black-friday-outerwear-boot-deals"
 
 
-def savings_amount(product):
-    """Dollar gap versus the original price already stored. None when either number is missing."""
-    was = compare(product)
-    if was is None:
-        return None
-    return round(was - float(product["price"]), 2)
-
-
 def render_black_friday():
-    deals = [p for p in PRODUCTS.values() if savings_amount(p) is not None and for_sale(p)]
-    deals.sort(key=lambda p: (-savings_amount(p), p["name"]))
-    unpriced = [p for p in PRODUCTS.values() if not priced(p)]
-    unpriced.sort(key=lambda p: (0 if p["category"] == "jacket" else 1, p["name"]))
-    jackets = [p for p in PRODUCTS.values() if p["category"] == "jacket" and priced(p)]
-    boots = [p for p in PRODUCTS.values() if p["category"] == "boot" and priced(p)]
-    jackets.sort(key=lambda p: (p.get("in_stock") is False, -(savings_amount(p) or 0), p["price"], p["name"]))
-    boots.sort(key=lambda p: (p.get("in_stock") is False, -(savings_amount(p) or 0), p["price"], p["name"]))
-    pageslug = BF_PATH
-    rows = []
-    for product in deals:
-        was = compare(product)
-        saved = savings_amount(product)
-        stock = " Out of stock on the merchant page." if product.get("in_stock") is False else ""
-        rows.append(
-            "<tr>"
-            f"<td class='photo'>{thumb_tag(product)}</td>"
-            f"<td data-label='Model'><a href='{href(deal_path(product))}'>{e(product['name'])}</a></td>"
-            f"<td data-label='Current'>{money(product['price'])}</td>"
-            f"<td data-label='Original'>{money(was)}</td>"
-            f"<td data-label='Savings'>{money(saved)}</td>"
-            f"<td data-label='Merchant'>{e(merchant(product)['name'])}.{e(stock)} {button(product, 'black-friday', pageslug, 'table')}</td>"
-            "</tr>"
+    """Keep the old seasonal URLs as dated archives. Canonical points at the evergreen hub."""
+
+    def archive(path, title, desc, canonical_path, intro, rows, note):
+        rows = sorted(rows, key=lambda p: (not show_price(p), p.get("in_stock") is False, p["name"]))
+        pageslug = path.strip("/").split("/")[-1]
+        body = (
+            crumbs([(title, path)])
+            + f"<h1>{e(title)}</h1>"
+            + f"<p class='sub'>{e(intro)}</p>"
+            + f"<p class='meta'>Prices checked {e(checked_phrase())}.</p>"
+            + note
+            + '<div class="grid">' + "".join(card(row, "archive", pageslug) for row in rows) + "</div>"
         )
-    unpriced_items = "".join(
-        f"<li><a href='{href(deal_path(product))}'>{e(product['name'])}</a> "
-        f"<span class='meta'>{e(merchant(product)['name'])}</span></li>"
-        for product in unpriced
+        page(
+            path.strip("/") + "/index.html",
+            title,
+            desc,
+            body,
+            lastmod=hub_lastmod(rows),
+            canonical=absolute(canonical_path),
+        )
+        print(f"archive {path} items={len(rows)}")
+
+    archive(
+        BF_PATH,
+        "Black Friday 2026 outerwear deals (archive)",
+        "Archive of the November 2026 Black Friday outerwear roundup. Current December prices are on the winter coats, jackets and boots page.",
+        "",
+        "This address is the November 2026 Black Friday roundup, kept so older links still open. Black Friday 2026 was November 27. Cyber Monday was November 30. This page is not a current sale.",
+        list(PRODUCTS.values()),
+        f"<p>Current prices are on <a href='{href('')}'>winter coats, jackets and boots deals</a>. "
+        f"The jacket list from that season is at <a href='{href(BF_JACKETS)}'>Black Friday 2026 jacket deals (archive)</a>.</p>",
     )
-    top = deals[0]
-    faqs = [
-        (
-            "When is Black Friday 2026?",
-            "Black Friday 2026 is Friday, November 27. Cyber Monday is Monday, November 30.",
-        ),
-        (
-            "Which recorded deal saves the most?",
-            f"On {checked_on(top)}, the largest gap versus an original price printed on the same merchant page is {money(savings_amount(top))} "
-            f"for the {top['name']}: {money(top['price'])} versus {money(compare(top))} at {merchant(top)['name']}."
-            + (" That page said the item was out of stock." if top.get("in_stock") is False else ""),
-        ),
-        (
-            "Why are some models listed without a price?",
-            "The merchant page we read did not show a number, so this page does not invent one. Those models are linked by name only.",
-        ),
-        (
-            "Is this a prediction of Black Friday percent-off?",
-            "No. A savings figure is only the difference between two prices already stored from the merchant page. This page does not estimate a weekend discount.",
-        ),
-        (
-            "Where does the buy button go?",
-            "To the brand's own product page. AUTER and The Jacket Maker use an Awin tracking link. Other brands stay on the plain product URL until that program is approved.",
-        ),
-    ]
-    title = "Black Friday 2026 Outerwear and Boot Deals"
-    desc = (
-        f"Black Friday 2026 is November 27 and Cyber Monday is November 30. "
-        "Jacket and boot markdowns already on file, sorted by the biggest recorded savings. Each deal page prints the date its price was read."
+    jackets = [p for p in PRODUCTS.values() if p["category"] == "jacket"]
+    archive(
+        BF_JACKETS,
+        "Black Friday 2026 jacket deals (archive)",
+        "Archive of the November 2026 Black Friday jacket roundup. Current December jacket prices are on the winter coats and jackets page.",
+        "jackets",
+        "This address is the November 2026 jacket roundup, kept so older links still open. It is not a current sale.",
+        jackets,
+        f"<p>Current jackets are on <a href='{href('jackets')}'>winter coats and jackets deals</a>.</p>",
     )
-    intro = (
-        "Black Friday 2026 is Friday, November 27, and Cyber Monday is Monday, November 30. "
-        "The deals below use only prices stored from merchant pages. Each deal page prints the date that price was read. "
-        "Savings are the gap between the current price and a higher original price on that same page. This is not a forecast."
-    )
-    expect = (
-        "<section class='box' id='what-to-expect'><h2 style='margin-top:0'>What to expect on Black Friday</h2>"
-        "<p>Black Friday is the Friday after Thanksgiving. In 2026 that is November 27, and Cyber Monday is November 30. "
-        "Brands often start offers before Friday and leave some of them up through the weekend. Each brand sets its own offer. "
-        "This page does not predict how deep a markdown will be.</p>"
-        "<p>Use the prices already recorded here as a baseline, then confirm the live price, size, and stock on the merchant page. "
-        "Popular sizes go first. Shipping cutoffs and return windows belong to the store you buy from.</p></section>"
-    )
-    body = (
-        crumbs([("Black Friday 2026", BF_PATH)])
-        + f"<h1>Black Friday 2026 outerwear and boot deals</h1>"
-        + f"<p class='sub'>{e(intro)}</p>"
-        + "<h2>Biggest recorded savings</h2>"
-        + "<p class='note'>Sorted by the dollar gap between the current price and the original price on the same merchant page. "
-        + "Models with only one price, with no price, or out of stock on that page are not in this table.</p>"
-        + "<div class='scroll'><table class='prices'><thead><tr><th class='photo'><span class='sr-only'>Photo</span></th><th>Model</th><th>Current</th><th>Original on that page</th><th>Savings</th><th>Merchant</th></tr></thead><tbody>"
-        + "".join(rows)
-        + "</tbody></table></div>"
-        + "<h2>Jackets and coats</h2>"
-        + "<p class='note'>Every jacket we track that has a recorded price. Open the deal page for the manufacturer specs.</p>"
-        + "<div class='grid'>" + "".join(card(p, "black-friday", pageslug) for p in jackets) + "</div>"
-        + "<h2>Boots</h2>"
-        + "<p class='note'>Every boot we track that has a recorded price.</p>"
-        + "<div class='grid'>" + "".join(card(p, "black-friday", pageslug) for p in boots) + "</div>"
-        + "<h2>No price recorded</h2>"
-        + "<p class='note'>These merchant pages did not show a price when we read them. Names only, no numbers.</p>"
-        + f"<ul id='no-price'>{unpriced_items}</ul>"
-        + expect
-        + faq_html(faqs)
-        + f"<p class='note'>Jacket-only roundup: <a href='{href('black-friday-jacket-deals')}'>Black Friday jacket deals</a>.</p>"
-    )
-    page(BF_PATH + "/index.html", title, desc, body, [faq_ld(faqs)])
-    GUIDE_INDEX.append((BF_PATH, "Black Friday 2026 outerwear and boot deals"))
-    print(f"black friday deals={len(deals)} unpriced={len(unpriced)} jackets={len(jackets)} boots={len(boots)}")
 
 
 def render_home():
-    priced_rows = [p for p in PRODUCTS.values() if priced(p)]
-    priced_rows.sort(key=lambda p: (p.get("in_stock") is False, p["price"], p["name"]))
-    lead_product = next(p for p in priced_rows if p["slug"] == "columbia-mens-watertight-ii" and for_sale(p))
-    rest = [p for p in priced_rows if p["slug"] != lead_product["slug"]]
-    missing = [p for p in PRODUCTS.values() if not priced(p)]
-    missing.sort(key=lambda p: (p.get("in_stock") is False, p["name"]))
-    bf = (
-        f"<section class='box' id='black-friday-2026'><h2 style='margin-top:0'><a href='{href(BF_PATH)}'>Black Friday 2026 outerwear and boot deals</a></h2>"
-        "<p>Friday, November 27. Recorded jacket and boot markdowns, largest savings first. Cyber Monday is November 30.</p></section>"
+    rows = list(PRODUCTS.values())
+    fresh = [p for p in rows if show_price(p) and for_sale(p)]
+    fresh.sort(key=lambda p: (p["price"], p["name"]))
+    lead_product = next((p for p in fresh if p["slug"] == "columbia-mens-watertight-ii"), None)
+    if lead_product is None and fresh:
+        lead_product = fresh[0]
+    if lead_product is None:
+        lead_product = next((p for p in rows if for_sale(p)), rows[0])
+    rest = [p for p in rows if p["slug"] != lead_product["slug"]]
+    rest.sort(key=lambda p: (not show_price(p), p.get("in_stock") is False, p["price"] if show_price(p) else 10**9, p["name"]))
+    gifts = (
+        "<section class='box' id='holiday-gifts'><h2 style='margin-top:0'>Holiday gifts</h2>"
+        "<p>December lists of coats, jackets, and boots. Open a list, then the model page. "
+        "Size and shipping are on the brand's own site.</p>"
+        f"<div class='chips'><a href='{href('gifts/christmas-gifts-for-him')}'>Gifts for him</a>"
+        f"<a href='{href('gifts/christmas-gifts-for-her')}'>Gifts for her</a>"
+        f"<a href='{href('gifts/winter-boots')}'>Winter boot gifts</a>"
+        f"<a href='{href('gifts/rain-boots')}'>Rain boot gifts</a>"
+        f"<a href='{href('gifts')}'>All gift lists</a></div></section>"
     )
     tracked = (
         "<section class='box' id='tracked-brands'><h2 style='margin-top:0'>AUTER and The Jacket Maker</h2>"
@@ -979,36 +1074,43 @@ def render_home():
         f"<a href='{href('jackets')}'>Jackets and parkas</a></div></section>"
     )
     body = (
-        f"<h1>Jacket and boot deals</h1>"
-        f"<p class='sub'>One page per famous model. The price and the buy button sit above the photo. The check date is printed on each deal page.</p>"
-        + bf
+        f"<h1>{e(HOME_TITLE)}</h1>"
+        "<p class='sub'>One page per coat, jacket, or boot. A price is printed only when that brand's page showed it.</p>"
+        f"<p class='meta'>Prices checked {e(checked_phrase())}.</p>"
+        + gifts
         + tracked
         + lead(lead_product, "home", "index")
-        + '<div class="grid">' + "".join(card(p, "home", "index") for p in rest) + "".join(card(p, "home", "index") for p in missing) + "</div>"
+        + '<div class="grid">' + "".join(card(p, "home", "index") for p in rest) + "</div>"
         + '<h2>Guides</h2><div class="chips">'
         + "".join(f'<a href="{href(path)}">{e(title)}</a>' for path, title in GUIDE_INDEX)
         + "</div>"
     )
     page(
         "index.html",
-        "OuterwearDealsDaily: jacket and boot deals",
-        "Deal pages for Columbia, Canada Goose, Sorel, Hunter, Dr. Martens, Thursday, Frye, Xtratuf, Muck, AUTER, and The Jacket Maker. AUTER and The Jacket Maker buttons use Awin links.",
+        HOME_TITLE,
+        "Winter coats, jackets, and boots in December 2026. Prices come from each brand's product page on the check date. Gift lists for him and her are on this page.",
         body,
+        lastmod=hub_lastmod(rows),
     )
 
 
 def render_indexes():
     jackets = [p for p in PRODUCTS.values() if p["category"] == "jacket"]
     boots = [p for p in PRODUCTS.values() if p["category"] == "boot"]
-    for path, title, rows in (
-        ("jackets", "Jackets and parkas", jackets),
-        ("boots", "Boots", boots),
-        ("men", "Men's jackets and boots", [p for p in PRODUCTS.values() if p["gender"] in ("men", "unisex")]),
-        ("women", "Women's jackets and boots", [p for p in PRODUCTS.values() if p["gender"] in ("women", "unisex")]),
-    ):
-        rows = sorted(rows, key=lambda p: (p.get("in_stock") is False, p["name"]))
-        body = f"<h1>{e(title)}</h1><div class='grid'>" + "".join(card(p, path, "index") for p in rows) + "</div>"
-        page(path + "/index.html", title, f"{title} with a deal page for each model.", body)
+    hubs = (
+        ("jackets", JACKETS_TITLE, "Winter coats and jackets in December 2026. A price is shown only when the brand's page showed one.", jackets),
+        ("boots", BOOTS_TITLE, "Winter boots in December 2026, including rain boots. A price is shown only when the brand's page showed one.", boots),
+        ("men", "Men's winter coats, jackets and boots - December 2026", "Men's and unisex coats, jackets, and boots in December 2026.", [p for p in PRODUCTS.values() if p["gender"] in ("men", "unisex")]),
+        ("women", "Women's winter coats, jackets and boots - December 2026", "Women's and unisex coats, jackets, and boots in December 2026.", [p for p in PRODUCTS.values() if p["gender"] in ("women", "unisex")]),
+    )
+    for path, title, desc, rows in hubs:
+        rows = sorted(rows, key=lambda p: (not show_price(p), p.get("in_stock") is False, p["name"]))
+        body = (
+            f"<h1>{e(title)}</h1>"
+            f"<p class='meta'>Prices checked {e(checked_phrase())}.</p>"
+            + "<div class='grid'>" + "".join(card(p, path, "index") for p in rows) + "</div>"
+        )
+        page(path + "/index.html", title, desc, body, lastmod=hub_lastmod(rows))
     brands = {}
     for product in PRODUCTS.values():
         brands.setdefault(product["brand"], []).append(product)
@@ -1016,12 +1118,16 @@ def render_indexes():
         f'<a href="{href("brands/" + re.sub(r"[^a-z0-9]+", "-", brand.lower()).strip("-"))}">{e(brand)}</a>'
         for brand in brands
     )
-    page("brands/index.html", "Brands", "Jacket and boot brands on OuterwearDealsDaily.", f"<h1>Brands</h1><div class='chips'>{chips}</div>")
+    page("brands/index.html", "Brands", "Jacket and boot brands on OuterwearDealsDaily.", f"<h1>Brands</h1><div class='chips'>{chips}</div>", lastmod=CONTENT_UPDATED)
     for brand, rows in brands.items():
         bslug = re.sub(r"[^a-z0-9]+", "-", brand.lower()).strip("-")
-        rows = sorted(rows, key=lambda p: (p.get("in_stock") is False, p["name"]))
-        body = f"<h1>{e(brand)}</h1><div class='grid'>" + "".join(card(p, "brand", bslug) for p in rows) + "</div>"
-        page(f"brands/{bslug}/index.html", f"{brand} deals", f"{brand} models we track, with merchant links.", body)
+        rows = sorted(rows, key=lambda p: (not show_price(p), p.get("in_stock") is False, p["name"]))
+        body = (
+            f"<h1>{e(brand)}</h1>"
+            f"<p class='meta'>Prices checked {e(checked_phrase())}.</p>"
+            + "<div class='grid'>" + "".join(card(p, "brand", bslug) for p in rows) + "</div>"
+        )
+        page(f"brands/{bslug}/index.html", f"{brand} deals", f"{brand} models we track, with merchant links.", body, lastmod=hub_lastmod(rows))
 
 
 def merchant_rate_line(row):
@@ -1130,8 +1236,8 @@ def write_feeds():
             "name": product["name"],
             "merchant": merchant(product)["name"],
             "url": product["url"],
-            "price": product["price"],
-            "compare_at": product["compare_at"] if compare(product) else None,
+            "price": product["price"] if show_price(product) else None,
+            "compare_at": product.get("compare_at") if show_price(product) and compare(product) else None,
             "price_checked": product["price_checked"],
             "in_stock": product["in_stock"],
             "page": absolute(deal_path(product)),
@@ -1215,68 +1321,73 @@ def assert_site():
                 raise SystemExit(f"price/button is not above the photo: {product['slug']}")
         elif img_at >= 0 or "nophoto" in text:
             raise SystemExit(f"photoless page still shows a photo box: {product['slug']}")
-        if priced(product):
-            if money(product["price"]) not in text:
+        fresh = show_price(product)
+        head = text.split("Also popular")[0]
+        if fresh:
+            if money(product["price"]) not in head:
                 raise SystemExit(f"missing price for {product['slug']}")
         else:
-            if re.search(r"\$\d", text.split("Also popular")[0]):
-                raise SystemExit(f"unpriced page shows a dollar amount: {product['slug']}")
+            if re.search(r"\$\d", head):
+                raise SystemExit(f"stale or missing price still rendered: {product['slug']}")
+            if "Check today's price" not in head:
+                raise SystemExit(f"missing check-today button: {product['slug']}")
         if "FAQPage" not in text:
             raise SystemExit(f"missing FAQ schema: {product['slug']}")
         if product["url"] not in text:
             raise SystemExit(f"missing product url: {product['slug']}")
+    stale = {"price": 10, "price_checked": "2020-01-01"}
+    if show_price(stale):
+        raise SystemExit("a price older than 72 hours would still render")
+    seasonal = re.compile(r"black friday|cyber monday", re.I)
+
+    def fields(text):
+        found = {}
+        title = re.search(r"<title>([^<]*)</title>", text)
+        desc = re.search(r'<meta name="description" content="([^"]*)"', text)
+        og = re.search(r'<meta property="og:title" content="([^"]*)"', text)
+        h1 = re.search(r"<h1>([^<]*)</h1>", text)
+        found["title"] = html.unescape(title.group(1)) if title else ""
+        found["description"] = html.unescape(desc.group(1)) if desc else ""
+        found["og:title"] = html.unescape(og.group(1)) if og else ""
+        found["h1"] = html.unescape(h1.group(1)) if h1 else ""
+        return found
+
+    for path in html_files:
+        rel = str(path.relative_to(OUT))
+        info = fields(path.read_text())
+        archive = rel.startswith("black-friday-")
+        if archive:
+            if "(archive)" not in info["title"] or "(archive)" not in info["h1"]:
+                raise SystemExit(f"archive page is missing the archive label: {rel}")
+            continue
+        for name, value in info.items():
+            if seasonal.search(value):
+                raise SystemExit(f"{name} still mentions a past sale event: {rel}: {value}")
     bf = (OUT / "black-friday-outerwear-boot-deals" / "index.html").read_text()
-    if "FAQPage" not in bf:
-        raise SystemExit("black friday page missing FAQPage")
-    if absolute(BF_PATH) not in bf:
-        raise SystemExit("black friday canonical missing")
-    expect = bf.split("id='what-to-expect'", 1)[1].split("</section>", 1)[0]
-    if "$" in expect or "%" in expect:
-        raise SystemExit("what-to-expect contains a number we should not print")
-    noprice = bf.split("id='no-price'", 1)[1].split("</ul>", 1)[0]
-    if "$" in noprice:
-        raise SystemExit("no-price list contains a price")
-    table_at = bf.find("<table class='prices'>")
-    grid_at = bf.find("<div class='grid'>")
-    if table_at < 0 or grid_at < 0 or table_at > grid_at:
-        raise SystemExit("black friday price table is not before the card grid")
-    table_html = bf[table_at:grid_at]
-    for product in PRODUCTS.values():
-        if savings_amount(product) is None:
-            continue
-        if not for_sale(product):
-            if product["name"] in table_html or href(deal_path(product)) in table_html:
-                raise SystemExit(f"out of stock product is in the savings table: {product['slug']}")
-            continue
-        photo = thumb_tag(product)
-        if photo not in table_html:
-            raise SystemExit(f"price table missing thumbnail: {product['slug']}")
-        if 'loading="lazy"' not in photo or 'width="72"' not in photo or 'height="72"' not in photo:
-            if product.get("image"):
-                raise SystemExit(f"thumbnail is missing lazy size: {product['slug']}")
-        if product.get("image") and img_tag(product) not in bf[grid_at:]:
-            raise SystemExit(f"card image missing below the table: {product['slug']}")
-        if money(product["price"]) not in table_html:
-            raise SystemExit(f"table price missing: {product['slug']}")
-        was = compare(product)
-        saved = savings_amount(product)
-        if was is None or saved is None or money(was) not in table_html or money(saved) not in table_html:
-            raise SystemExit(f"table savings changed: {product['slug']}")
+    jackets_archive = (OUT / "black-friday-jacket-deals" / "index.html").read_text()
+    if f'rel="canonical" href="{absolute("")}"' not in bf:
+        raise SystemExit("outerwear archive canonical is not the home hub")
+    if f'rel="canonical" href="{absolute("jackets")}"' not in jackets_archive:
+        raise SystemExit("jacket archive canonical is not the jackets hub")
     home = (OUT / "index.html").read_text()
-    if href(BF_PATH) not in home:
-        raise SystemExit("home page missing black friday link")
-    if href(BF_PATH) not in home.split("<nav>", 1)[1].split("</nav>", 1)[0]:
-        raise SystemExit("nav missing black friday link")
-    box = home.split("id='black-friday-2026'", 1)[1].split("</section>", 1)[0]
-    if "btn" in box or box.count("Black Friday") != 1:
-        raise SystemExit("home black friday promo is still repeated")
+    if HOME_TITLE not in home.split("</h1>", 1)[0]:
+        raise SystemExit("home h1 is not the December title")
+    if "id='holiday-gifts'" not in home:
+        raise SystemExit("home page missing holiday gift hubs")
+    for gift in ("gifts/christmas-gifts-for-him", "gifts/christmas-gifts-for-her", "gifts/winter-boots", "gifts/rain-boots"):
+        if href(gift) not in home:
+            raise SystemExit(f"home page missing gift hub {gift}")
+    if "Prices checked" not in home:
+        raise SystemExit("home page missing the prices-checked line")
+    nav = home.split("<nav>", 1)[1].split("</nav>", 1)[0]
+    if seasonal.search(nav):
+        raise SystemExit("nav still names a past sale event")
     boots_page = (OUT / "best" / "mens-winter-boots" / "index.html").read_text()
     lead_name = re.search(r'class="lead-name"><b>([^<]+)', boots_page)
     if not lead_name or "2976" in lead_name.group(1):
         raise SystemExit("out of stock boot leads the men's winter boots page")
-    if "data-label='Savings'" not in bf or "data-label='Merchant'" not in bf:
-        raise SystemExit("savings rows are missing mobile labels")
-    print(f"pages={len(html_files)} deals={len(deal_pages)} priced={sum(1 for p in PRODUCTS.values() if priced(p))}")
+    shown = sum(1 for p in PRODUCTS.values() if show_price(p))
+    print(f"pages={len(html_files)} deals={len(deal_pages)} priced={shown}")
 
 
 def main():
