@@ -34,6 +34,11 @@ if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", CONTENT_UPDATED):
 FRESH_HOURS = 72
 EASTERN = ZoneInfo("America/New_York")
 DOLLAR_RE = re.compile(r"\$\s*\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?")
+# A free-shipping threshold is not the product price. Other dollar amounts stay hidden.
+SHIPPING_OVER_RE = re.compile(
+    r"shipping\s+(?:applies\s+)?(?:on\s+orders\s+)?over\s+(\$\s*\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)",
+    re.I,
+)
 HOME_TITLE = "Winter coats, jackets and boots deals - December 2026"
 JACKETS_TITLE = "Winter coats and jackets deals - December 2026"
 BOOTS_TITLE = "Winter boots deals - December 2026"
@@ -169,11 +174,20 @@ def allowed_price_cents(product):
     return {item for item in found if item is not None}
 
 
+def shipping_cents(text):
+    found = set()
+    for match in SHIPPING_OVER_RE.finditer(text or ""):
+        cents = price_cents(match.group(1))
+        if cents is not None:
+            found.add(cents)
+    return found
+
+
 def dollars_allowed(text, product):
     amounts = DOLLAR_RE.findall(text or "")
     if not amounts:
         return True
-    allowed = allowed_price_cents(product)
+    allowed = allowed_price_cents(product) | shipping_cents(text)
     return bool(allowed) and all(price_cents(amount) in allowed for amount in amounts)
 
 
@@ -1338,6 +1352,13 @@ def assert_site():
     stale = {"price": 10, "price_checked": "2020-01-01"}
     if show_price(stale):
         raise SystemExit("a price older than 72 hours would still render")
+    fresh = {"price": 169.99, "price_checked": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if not dollars_allowed("Free standard shipping applies on orders over $100.", fresh):
+        raise SystemExit("a shipping threshold was hidden")
+    if dollars_allowed("Hunter lists the boot at $225.00.", fresh):
+        raise SystemExit("a replaced price would still render")
+    if dollars_allowed("Listed at $225.00 with free shipping over $100.", fresh):
+        raise SystemExit("a replaced price rode along with a shipping threshold")
     seasonal = re.compile(r"black friday|cyber monday", re.I)
 
     def fields(text):

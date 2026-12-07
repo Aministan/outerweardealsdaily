@@ -1372,13 +1372,13 @@
       "name": "Men's Original Tall Rain Boots",
       "url": "https://hunterboots.com/products/mens-original-tall-rain-boots-in-black-mft9000rma-hbl01",
       "image": "media/products/hunter-mens-original-tall.jpg",
-      "price": 225.0,
+      "price": 169.99,
       "style": "MFT9000RMA",
-      "summary": "Hunter lists the men's Original Tall rain boot in black at $225.00. The page says the shaft rises just above mid-calf and that the boot is handcrafted from 28 parts of natural rubber.",
+      "summary": "Hunter lists the men's Original Tall rain boot in black at $169.99. Sizes 7 through 13 are available, and sizes 14 and 15 are sold out. Free standard shipping applies on orders over $100. Order by December 15 for Christmas delivery. The page says the shaft rises just above mid-calf and that the boot is handcrafted from 28 parts of natural rubber.",
       "specs": [
         [
           "Listed price",
-          "$225.00"
+          "$169.99"
         ],
         [
           "Color on this page",
@@ -1391,11 +1391,23 @@
         [
           "Shaft note on the page",
           "Rises just above mid-calf"
+        ],
+        [
+          "Sizes on the page",
+          "7 through 13 available; 14 and 15 sold out"
+        ],
+        [
+          "Shipping on the page",
+          "Free standard shipping on orders over $100"
+        ],
+        [
+          "Delivery note on the page",
+          "Order by December 15 for Christmas delivery"
         ]
       ],
       "compare_at": null,
       "in_stock": true,
-      "price_checked": "2026-12-06T18:58:51Z",
+      "price_checked": "2026-12-07T11:09:00Z",
       "price_source": "merchant product page",
       "slug": "hunter-mens-original-tall",
       "price_status": "shown"

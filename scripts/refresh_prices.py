@@ -40,6 +40,11 @@ PRICE_LABELS = {
     "Highest original price on the page": "compare_high",
 }
 DOLLAR_RE = re.compile(r"\$\s*\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?")
+# A free-shipping threshold is not the product price. Other dollar amounts stay hidden.
+SHIPPING_OVER_RE = re.compile(
+    r"shipping\s+(?:applies\s+)?(?:on\s+orders\s+)?over\s+(\$\s*\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)",
+    re.I,
+)
 SCRIPT_RE = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.I | re.S)
 TYPE_RE = re.compile(r"type\s*=\s*['\"]([^'\"]+)['\"]", re.I)
 ID_RE = re.compile(r"id\s*=\s*['\"]([^'\"]+)['\"]", re.I)
@@ -472,10 +477,20 @@ def allowed_cents(reading):
 ABBREV_RE = re.compile(r"\b(?:Dr|Mr|Mrs|Ms|St|vs|Inc|Jr|Sr)\.$")
 
 
+def shipping_cents(text):
+    found = set()
+    for match in SHIPPING_OVER_RE.finditer(text or ""):
+        cents = money_cents(match.group(1))
+        if cents is not None:
+            found.add(cents)
+    return found
+
+
 def sentence_ok(sentence, allowed):
     amounts = DOLLAR_RE.findall(sentence)
     if not amounts:
         return True
+    allowed = set(allowed) | shipping_cents(sentence)
     if not allowed:
         return False
     for raw in amounts:
@@ -615,6 +630,12 @@ def main():
     links.self_check()
     if links.safe_request_url("https://www.awin1.com/cread.php?awinmid=1&awinaffid=1") is not None:
         raise SystemExit("refresh script was willing to request an awin url")
+    if not sentence_ok("Free standard shipping applies on orders over $100.", {16999}):
+        raise SystemExit("a shipping threshold would be stripped")
+    if sentence_ok("Hunter lists the boot at $225.00.", {16999}):
+        raise SystemExit("a replaced price would be kept")
+    if sentence_ok("Listed at $225.00 with free shipping over $100.", {16999}):
+        raise SystemExit("a replaced price rode along with a shipping threshold")
     data = json.loads(DATA_PATH.read_text())
     stamp = now_stamp()
     products = data["products"]
